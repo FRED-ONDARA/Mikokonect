@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikokonect</title>
+<style>
+:root{--bg:#edf2ec;--card:#fff;--ink:#12261f;--mute:#5b6e66;--line:#d3ddd5;--green:#1d7a52;--amber:#d98e04;--red:#c8323c;--tide:#2a6f97;--root:#1d5a44}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1c17;--card:#17291f;--ink:#e6efe8;--mute:#98ada3;--line:#2a4034;--green:#4cc38a;--amber:#f0b429;--red:#ff6b6b;--tide:#6cb4dd;--root:#4cc38a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Segoe UI,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--root);color:#fff}
+header h1{margin:0;font:700 22px Georgia,serif;letter-spacing:.3px}header small{opacity:.85}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+nav button{border:0;background:none;color:var(--mute);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tide);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+h2{font:700 20px Georgia,serif;margin:0 0 10px}h3{margin:0 0 6px;font-size:16px}.mute{color:var(--mute);font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.green{background:var(--green)}.amber{background:var(--amber)}.red{background:var(--red)}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--bg)}
+label{display:block;font-size:14px;margin:10px 0 4px}input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{margin-top:12px;padding:10px 16px;border:0;border-radius:8px;background:var(--root);color:#fff;font:inherit;font-weight:600;cursor:pointer}.btn.alt{background:var(--tide)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.wrap{overflow-x:auto}svg text{fill:var(--mute);font-size:11px}
+#login{max-width:340px;margin:12vh auto}.note{border-left:4px solid var(--amber);padding:6px 10px;background:var(--bg);font-size:13px;margin-top:10px}
+@media print{header,nav,.btn,#toast{display:none}}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none}
+</style></head><body>
+<div id="login" class="card"><h2>Mikokonect</h2><p class="mute">Enter your PIN to see mangrove sites.</p>
+<label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+<button class="btn" id="go">Sign in</button><p id="lerr" class="mute"></p></div>
+<div id="app" hidden>
+<header><h1>Mikokonect</h1><small id="who"></small><button class="btn alt" style="margin:0" id="out">Sign out</button></header>
+<nav id="tabs"></nav><main id="view"></main></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);let token=sessionStorage.getItem('t'),role=sessionStorage.getItem('r'),sites=[],cur=null;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2800)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,o={}){const r=await fetch('/api/'+p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}});
+  if(r.status===403&&p!=='login'){signOut();throw 0}const t=r.headers.get('content-type')||'';const d=t.includes('json')?await r.json():await r.blob();if(!r.ok)throw new Error(d.error||'Request failed');return d}
+// ---- offline queue: forms save here when there is no signal, then upload later ----
+const Q=()=>{try{return JSON.parse(localStorage.getItem('q')||'[]')}catch(e){return[]}};
+async function sync(){let q=Q(),rest=[];for(const j of q){try{await api(j.p,{method:'POST',body:JSON.stringify(j.b)})}catch(e){rest.push(j)}}
+  try{localStorage.setItem('q',JSON.stringify(rest))}catch(e){}if(q.length&&rest.length<q.length)toast((q.length-rest.length)+' saved record(s) uploaded')}
+async function submit(p,b){try{await api(p,{method:'POST',body:JSON.stringify(b)});toast('Saved')}catch(e){if(e&&e.message&&e.message!=='Failed to fetch')return toast(e.message);
+  try{localStorage.setItem('q',JSON.stringify([...Q(),{p,b}]))}catch(x){}toast('No signal. Saved on this phone, will upload when you are online.')}}
+addEventListener('online',sync);
+// ---- login ----
+$('#go').onclick=async()=>{try{const d=await api('login',{method:'POST',body:JSON.stringify({pin:$('#pin').value})});token=d.token;role=d.role;sessionStorage.setItem('t',token);sessionStorage.setItem('r',role);start()}catch(e){$('#lerr').textContent='Wrong PIN. Try again.'}};
+$('#pin').onkeydown=e=>e.key==='Enter'&&$('#go').click();$('#out').onclick=signOut;
+function signOut(){sessionStorage.clear();token=null;location.reload()}
+const TABS=[['map','Sites'],['plant','Log planting'],['check','Log condition check'],['alerts','Alerts'],['dev','Devices'],['rep','Reports']];
+function start(){$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='Signed in as '+role;
+  $('#tabs').innerHTML=TABS.filter(t=>role!=='partner'||!['plant','check'].includes(t[0])).map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+  $('#tabs').onclick=e=>e.target.dataset.t&&go(e.target.dataset.t);go('map');sync()}
+async function go(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  try{sites=await api('sites');await views[t]()}catch(e){if(e)$('#view').innerHTML='<p>'+esc(e.message)+'</p>'}}
+const siteOpts=()=>sites.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+const ago=h=>h==null?'never':h<1?'just now':h<48?Math.round(h)+' h ago':Math.round(h/24)+' d ago';
+// ---- charts: plain SVG, no libraries ----
+function chart(title,data,key,unit,color){const w=520,h=150,p=30;if(!data.length)return'';const ys=data.map(d=>d[key]),mn=Math.min(...ys),mx=Math.max(...ys),r=(mx-mn)||1;
+  const t0=new Date(data[0].ts).getTime(),t1=new Date(data.at(-1).ts).getTime()||t0+1;
+  const pts=data.map(d=>((new Date(d.ts)-t0)/(t1-t0||1)*(w-p-6)+p).toFixed(1)+','+(h-p-((d[key]-mn)/r)*(h-p-12)).toFixed(1)).join(' ');
+  return`<div class="card"><h3>${title}</h3><svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${title} over time"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}"/>
+  <text x="2" y="${h-p-0}">${mn.toFixed(0)}</text><text x="2" y="14">${mx.toFixed(0)} ${unit}</text>
+  <text x="${p}" y="${h-8}">${new Date(t0).toLocaleDateString()}</text><text x="${w-70}" y="${h-8}">${new Date(t1).toLocaleDateString()}</text></svg></div>`}
+const views={
+async map(){const la=sites.map(s=>s.lat),lo=sites.map(s=>s.lon),a=Math.min(...la)-.3,b=Math.max(...la)+.3,c=Math.min(...lo)-.3,d=Math.max(...lo)+.3;
+  const pin=s=>`<g tabindex="0" data-id="${s.id}" style="cursor:pointer"><circle cx="${(s.lon-c)/(d-c)*360+20}" cy="${(b-s.lat)/(b-a)*340+20}" r="11" class="${s.status}" style="fill:var(--${s.status})" stroke="#fff" stroke-width="2"/><text x="${(s.lon-c)/(d-c)*360+34}" y="${(b-s.lat)/(b-a)*340+24}">${esc(s.name.split(' (')[0])}</text></g>`;
+  $('#view').innerHTML=`<div class="grid"><div class="card"><h2>Site map</h2><svg viewBox="0 0 400 380" width="100%" role="img" aria-label="Map of sites">${sites.map(pin).join('')}</svg>
+  <p class="mute">Green is normal, amber needs a look, red needs attention. Locations are rounded${role==='lead'?' (you see exact ones)':' to protect sensitive sites'}.</p></div>
+  <div class="card"><h2>Survival by site</h2>${sites.map(s=>`<p style="margin:8px 0"><span class="dot ${s.status}"></span><b>${esc(s.name)}</b><br><span class="mute">${s.survival.rate==null?'No condition check yet':s.survival.rate+'% alive ('+s.survival.alive+' of '+s.survival.checked+' checked) · '+s.survival.planted+' planted'}</span></p>`).join('')||'<p class="mute">No sites yet. A project lead can add one with the API (see README).</p>'}</div></div><div id="detail"></div>`;
+  $('#view').onclick=e=>{const g=e.target.closest('[data-id]');g&&detail(g.dataset.id)}},
+async detail(){},
+async plant(){$('#view').innerHTML=`<div class="card" style="max-width:520px"><h2>Log planting</h2><form id="f"><label>Site</label><select name="site">${siteOpts()}</select>
+  <label>Date</label><input type="date" name="date" value="${new Date().toISOString().slice(0,10)}"><label>Tree type</label><input name="species" value="Rhizophora mucronata">
+  <label>Number planted</label><input type="number" min="1" name="number" required><label>Planting method</label><input name="method" placeholder="e.g. propagules by hand">
+  <button class="btn">Save planting</button></form></div>`;$('#f').onsubmit=e=>{e.preventDefault();submit('plantings',Object.fromEntries(new FormData(e.target)));e.target.number.value=''}},
+async check(){$('#view').innerHTML=`<div class="card" style="max-width:520px"><h2>Log condition check</h2><form id="f"><label>Site</label><select name="site">${siteOpts()}</select>
+  <label>Trees alive</label><input type="number" min="0" name="alive" required><label>Trees died</label><input type="number" min="0" name="dead" value="0">
+  <label>Average height (cm)</label><input type="number" min="0" name="height_cm"><label>Notes</label><textarea name="notes" rows="3" placeholder="Crab damage, silt, ..."></textarea>
+  <button class="btn">Save condition check</button></form></div>`;
+  $('#f').onsubmit=e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));b.checked=+b.alive+ +b.dead;b.ts=new Date().toISOString();submit('visits',b);e.target.reset()}},
+async alerts(){const a=await api('alerts');$('#view').innerHTML=`<div class="card"><h2>Sites that need attention</h2>${a.length?a.map(x=>`<p><span class="dot ${x.level}"></span><b>${esc(x.name)}</b>: ${esc(x.text)}</p>`).join(''):'<p>All sites look normal.</p>'}</div>`},
+async dev(){const d=await api('devices');$('#view').innerHTML=`<div class="card wrap"><h2>Device health</h2><table><tr><th>Site</th><th>Last data</th><th>Battery</th></tr>${d.map(x=>`<tr><td>${esc(x.name)}</td><td>${ago(x.hoursAgo)}</td><td>${x.batt_pct==null?'-':x.batt_pct+'%'}</td></tr>`).join('')}</table></div>`},
+async rep(){$('#view').innerHTML=`<div class="card" style="max-width:560px"><h2>Reports</h2><p>Download survival and carbon estimates for partners and county teams.</p>
+  <button class="btn" id="csv">Download CSV</button> <button class="btn alt" onclick="print()">Save as PDF (print)</button>
+  <div class="note">Estimated carbon potential is shown as a low, medium and high range. Estimate only. Not verified. Not a tradable credit.</div></div>`;
+  $('#csv').onclick=async()=>{const b=await api('report.csv');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mikokonect-report.csv';a.click()}}};
+async function detail(id){const s=sites.find(x=>x.id===id),[rd,rec]=await Promise.all([api(`sites/${id}/readings?days=3`),api(`sites/${id}/records`)]);
+  const c=s.carbon;$('#detail').innerHTML=`<h2 style="margin-top:24px">${esc(s.name)}</h2><div class="grid">${chart('Tide height',rd,'level_cm','cm','var(--tide)')}${chart('Saltiness index (shows change, not a lab value)',rd,'salinity_index','index','var(--amber)')}${chart('Water temperature',rd,'temp_c','°C','var(--red)')}
+  <div class="card"><h3>Now</h3>${s.latest?`<p>Flooded today: <b>${(s.latest.flood_min_today/60).toFixed(1)} h</b><br>Battery: <b>${s.latest.batt_pct}%</b><br><span class="mute">Last reading ${new Date(s.latest.ts).toLocaleString()}</span></p>`:'<p class="mute">No data yet</p>'}
+  ${s.alerts.map(a=>`<p><span class="dot ${a.level}"></span>${esc(a.text)}</p>`).join('')}</div>
+  <div class="card"><h3>Estimated carbon potential</h3>${c?`<p>Low <b>${c.low}</b> · Medium <b>${c.medium}</b> · High <b>${c.high}</b> kg CO₂e</p><div class="note">${c.note}</div>`:'<p class="mute">Needs a planting record and a condition check.</p>'}</div></div>
+  <div class="card wrap" style="margin-top:16px"><h3>Condition checks</h3><table><tr><th>Date</th><th>Alive</th><th>Died</th><th>Height</th><th>Notes</th></tr>${rec.visits.slice().reverse().map(v=>`<tr><td>${new Date(v.ts).toLocaleDateString()}</td><td>${v.alive}</td><td>${v.dead}</td><td>${v.height_cm??'-'}</td><td>${esc(v.notes)}</td></tr>`).join('')}</table></div>`;
+  $('#detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion)').matches?'auto':'smooth'})}
+if(token)start();
+</script></body></html>
