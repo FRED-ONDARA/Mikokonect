@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mikokonect | Mangrove Restoration Dashboard</title>
+    <style>
+      :root {
+        --bg: #f4fbf8;
+        --panel: rgba(255, 255, 255, 0.9);
+        --panel-strong: #ffffff;
+        --line: rgba(17, 92, 66, 0.12);
+        --ink: #11372d;
+        --muted: #57766d;
+        --teal: #0e8b75;
+        --teal-dark: #0b6b5a;
+        --sea: #cfeee6;
+        --green: #1ea777;
+        --amber: #e8aa3b;
+        --red: #e66767;
+        --shadow: 0 18px 48px rgba(12, 54, 45, 0.12);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(110, 203, 180, 0.22), transparent 26%),
+          linear-gradient(180deg, #eafaf5 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      .app-shell {
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 28px 20px 40px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.7);
+        backdrop-filter: blur(12px);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 14px;
+        z-index: 10;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--teal), #1fc19a);
+        box-shadow: 0 12px 24px rgba(14, 139, 117, 0.35);
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: clamp(1.1rem, 2vw, 1.6rem);
+      }
+
+      .brand p {
+        margin: 2px 0 0;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .button {
+        border: none;
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .button:hover { transform: translateY(-1px); }
+
+      .button.secondary {
+        background: rgba(16, 118, 103, 0.08);
+        color: var(--teal-dark);
+      }
+
+      .button.primary {
+        background: linear-gradient(135deg, var(--teal), var(--green));
+        color: white;
+        box-shadow: 0 12px 24px rgba(18, 128, 110, 0.25);
+      }
+
+      .hero {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 20px;
+      }
+
+      .hero-copy, .hero-panel {
+        background: rgba(255,255,255,0.92);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-copy {
+        padding: 28px 30px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(15, 159, 135, 0.08);
+        color: var(--teal-dark);
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .hero-copy h2 {
+        margin: 18px 0 12px;
+        font-size: clamp(2rem, 3vw, 3.3rem);
+        line-height: 1.05;
+      }
+
+      .hero-copy p {
+        margin: 0;
+        max-width: 60ch;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .mini-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 11px;
+        border: 1px solid rgba(17, 92, 66, 0.09);
+        border-radius: 999px;
+        background: rgba(203, 238, 229, 0.38);
+        font-size: 0.78rem;
+        color: var(--teal-dark);
+        font-weight: 700;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 5px rgba(30, 167, 119, 0.18);
+      }
+
+      .hero-panel {
+        padding: 24px;
+        background: linear-gradient(150deg, rgba(17, 92, 66, 0.96), rgba(22, 136, 117, 0.96));
+        color: white;
+      }
+
+      .hero-panel .panel-label {
+        display: inline-block;
+        color: rgba(255,255,255,0.75);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .hero-panel h3 {
+        margin: 10px 0 18px;
+        font-size: 1.5rem;
+      }
+
+      .metrics-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .metric-tile {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.13);
+        border-radius: 18px;
+        padding: 16px;
+      }
+
+      .metric-tile strong {
+        display: block;
+        font-size: 1.7rem;
+        margin-top: 10px;
+      }
+
+      .dashboard-grid {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+      }
+
+      .panel {
+        background: rgba(255,255,255,0.9);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 22px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-header h3 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(19, 84, 67, 0.06);
+        color: var(--teal-dark);
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        padding: 18px 20px 0;
+      }
+
+      .stat-card {
+        background: linear-gradient(180deg, rgba(218, 249, 239, 0.66), rgba(255,255,255,0.9));
+        border: 1px solid rgba(17, 92, 66, 0.08);
+        border-radius: 18px;
+        padding: 16px;
+      }
+
+      .stat-card .label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.76rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .stat-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: clamp(1.5rem, 2vw, 2.1rem);
+      }
+
+      .site-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        padding: 18px 20px 20px;
+      }
+
+      .site-card {
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff, #f8fffb);
+        border-radius: 18px;
+        padding: 18px 16px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .site-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--teal);
+      }
+
+      .site-card.green::before { background: var(--green); }
+      .site-card.amber::before { background: var(--amber); }
+      .site-card.red::before { background: var(--red); }
+
+      .site-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .site-header h4 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+
+      .site-id {
+        color: var(--muted);
+        font-size: 0.74rem;
+        margin-top: 3px;
+      }
+
+      .chip {
+        padding: 5px 8px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .chip.green { background: rgba(30,167,119,0.12); color: #0e7d59; }
+      .chip.amber { background: rgba(232,170,59,0.12); color: #b57600; }
+      .chip.red { background: rgba(230,103,103,0.12); color: #c54444; }
+
+      .site-body {
+        margin-top: 18px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .meta-row strong {
+        color: var(--ink);
+      }
+
+      .progress {
+        height: 10px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(17, 92, 66, 0.08);
+        overflow: hidden;
+      }
+
+      .progress > span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--teal), var(--green));
+      }
+
+      .alerts-panel {
+        padding-bottom: 18px;
+      }
+
+      .alert-list {
+        list-style: none;
+        padding: 18px 20px 4px;
+        margin: 0;
+        display: grid;
+        gap: 12px;
+      }
+
+      .alert-item {
+        display: grid;
+        grid-template-columns: 12px 1fr;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(248,255,251,0.9);
+      }
+
+      .alert-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-top: 4px;
+      }
+
+      .alert-dot.red { background: var(--red); }
+      .alert-dot.amber { background: var(--amber); }
+      .alert-dot.green { background: var(--green); }
+
+      .alert-item strong {
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+
+      .alert-item p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 0.85rem;
+      }
+
+      .empty-state {
+        padding: 18px 22px 22px;
+        color: var(--muted);
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 30, 25, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 20;
+      }
+
+      .modal.visible {
+        display: flex;
+      }
+
+      .modal-card {
+        width: min(100%, 430px);
+        background: white;
+        border-radius: 26px;
+        border: 1px solid var(--line);
+        box-shadow: 0 24px 64px rgba(18, 46, 38, 0.22);
+        padding: 24px;
+      }
+
+      .modal-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+      }
+
+      .modal-card p {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .field input {
+        width: 100%;
+        border: 1px solid rgba(17, 92, 66, 0.12);
+        background: #f6faf8;
+        border-radius: 12px;
+        padding: 12px 13px;
+        font-size: 1rem;
+      }
+
+      .field input:focus {
+        outline: 2px solid rgba(16, 146, 123, 0.18);
+        border-color: rgba(16, 146, 123, 0.4);
+      }
+
+      .helper {
+        margin-top: 18px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(17, 92, 66, 0.05);
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 940px) {
+        .hero, .dashboard-grid { grid-template-columns: 1fr; }
+        .stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      }
+
+      @media (max-width: 640px) {
+        .app-shell { padding: 18px 14px 32px; }
+        .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .topbar-actions { width: 100%; justify-content: space-between; }
+        .button { flex: 1; }
+        .stat-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <h1>Mikokonect</h1>
+            <p>Mangrove restoration dashboard</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="button secondary" type="button">Refresh</button>
+          <button id="loginBtn" class="button primary" type="button">Login</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">Coastal resilience</span>
+            <h2>Monitor mangrove health from the field to the dashboard.</h2>
+            <p>
+              Track site conditions, device health, planting progress, and survival trends in one live view designed for field teams and community partners.
+            </p>
+            <div class="badge-row">
+              <div class="mini-badge"><span class="dot"></span> 4 demo sites</div>
+              <div class="mini-badge"><span class="dot"></span> 3 access roles</div>
+              <div class="mini-badge"><span class="dot"></span> Offline-ready</div>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <span class="panel-label">Live overview</span>
+            <h3>Resilience pulse</h3>
+            <div class="metrics-stack">
+              <div class="metric-tile">
+                <span>Sites monitored</span>
+                <strong id="heroSites">0</strong>
+              </div>
+              <div class="metric-tile">
+                <span>Avg. survival</span>
+                <strong id="heroSurvival">0%</strong>
+              </div>
+              <div class="metric-tile">
+                <span>Urgent alerts</span>
+                <strong id="heroAlerts">0</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Site portfolio</h3>
+              <span class="status-pill" id="lastUpdated">Waiting for data</span>
+            </div>
+
+            <div class="stat-grid" id="statsGrid">
+              <div class="stat-card">
+                <span class="label">Healthy</span>
+                <strong id="statHealthy">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="label">Watch</span>
+                <strong id="statWatch">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="label">Alerts</span>
+                <strong id="statAlerts">0</strong>
+              </div>
+              <div class="stat-card">
+                <span class="label">Plants</span>
+                <strong id="statPlants">0</strong>
+              </div>
+            </div>
+
+            <div id="siteGrid" class="site-grid"></div>
+          </div>
+
+          <aside class="panel alerts-panel">
+            <div class="panel-header">
+              <h3>Alerts</h3>
+            </div>
+            <ul id="alertList" class="alert-list"></ul>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div id="loginModal" class="modal" aria-hidden="true">
+      <div class="modal-card">
+        <h3>Access dashboard</h3>
+        <p>Sign in with one of the demo PINs to view site data.</p>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="pinInput">PIN</label>
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter your PIN" required />
+          </div>
+
+          <div class="field" style="margin-top: 18px;">
+            <button class="button primary" type="submit" style="width: 100%;">Continue</button>
+          </div>
+        </form>
+
+        <div class="helper">
+          Demo access:<br />
+          Volunteer: 1111<br />
+          Lead: 2222<br />
+          Partner: 3333
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const state = { token: '', role: 'partner' };
+
+      const els = {
+        refreshBtn: document.getElementById('refreshBtn'),
+        loginBtn: document.getElementById('loginBtn'),
+        loginModal: document.getElementById('loginModal'),
+        loginForm: document.getElementById('loginForm'),
+        pinInput: document.getElementById('pinInput'),
+        siteGrid: document.getElementById('siteGrid'),
+        alertList: document.getElementById('alertList'),
+        heroSites: document.getElementById('heroSites'),
+        heroSurvival: document.getElementById('heroSurvival'),
+        heroAlerts: document.getElementById('heroAlerts'),
+        lastUpdated: document.getElementById('lastUpdated'),
+        statHealthy: document.getElementById('statHealthy'),
+        statWatch: document.getElementById('statWatch'),
+        statAlerts: document.getElementById('statAlerts'),
+        statPlants: document.getElementById('statPlants')
+      };
+
+      function toStatusClass(status) {
+        return status === 'red' ? 'red' : status === 'amber' ? 'amber' : 'green';
+      }
+
+      function openModal() {
+        els.loginModal.classList.add('visible');
+        els.loginModal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => els.pinInput.focus(), 50);
+      }
+
+      function closeModal() {
+        els.loginModal.classList.remove('visible');
+        els.loginModal.setAttribute('aria-hidden', 'true');
+        els.loginForm.reset();
+      }
+
+      async function request(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (!headers['Content-Type'] && !(options.body instanceof FormData)) {
+          headers['Content-Type'] = 'application/json';
+        }
+        if (state.token) {
+          headers.Authorization = `Bearer ${state.token}`;
+        }
+
+        const res = await fetch(path, { ...options, headers });
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : {};
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Request failed');
+        }
+
+        return data;
+      }
+
+      async function login(pin) {
+        const result = await request('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ pin })
+        });
+
+        state.token = result.token;
+        state.role = result.role;
+        closeModal();
+        await loadDashboard();
+      }
+
+      async function loadDashboard() {
+        try {
+          const sites = await request('/api/sites');
+          const alerts = await request('/api/alerts');
+          renderDashboard(sites, alerts);
+        } catch (error) {
+          renderEmptyState(error.message || 'Login required');
+        }
+      }
+
+      function renderDashboard(sites, alerts) {
+        const healthy = sites.filter(site => site.status === 'green').length;
+        const watch = sites.filter(site => site.status === 'amber').length;
+        const critical = sites.filter(site => site.status === 'red').length;
+        const totalPlants = sites.reduce((sum, site) => sum + (site.survival?.planted || 0), 0);
+
+        const survivalValues = sites
+          .map(site => Number(site.survival?.rate))
+          .filter(value => Number.isFinite(value));
+        const averageSurvival = survivalValues.length
+          ? Math.round(survivalValues.reduce((sum, value) => sum + value, 0) / survivalValues.length)
+          : 0;
+
+        els.heroSites.textContent = String(sites.length);
+        els.heroSurvival.textContent = `${averageSurvival}%`;
+        els.heroAlerts.textContent = String(critical);
+        els.lastUpdated.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        els.statHealthy.textContent = String(healthy);
+        els.statWatch.textContent = String(watch);
+        els.statAlerts.textContent = String(critical);
+        els.statPlants.textContent = String(totalPlants);
+
+        if (!sites.length) {
+          els.siteGrid.innerHTML = '<div class="empty-state">No sites available yet. Create a site as a lead user.</div>';
+        } else {
+          els.siteGrid.innerHTML = sites.map(site => {
+            const rate = site.survival?.rate ?? 0;
+            const status = toStatusClass(site.status);
+            return `
+              <article class="site-card ${status}">
+                <div class="site-header">
+                  <div>
+                    <h4>${site.name}</h4>
+                    <div class="site-id">${site.id}</div>
+                  </div>
+                  <span class="chip ${status}">${site.status}</span>
+                </div>
+
+                <div class="site-body">
+                  <div class="meta-row">
+                    <span>Survival</span>
+                    <strong>${rate}%</strong>
+                  </div>
+                  <div class="progress"><span style="width:${Math.max(8, Math.min(100, rate))}%"></span></div>
+
+                  <div class="meta-row">
+                    <span>Planted</span>
+                    <strong>${site.survival?.planted ?? 0}</strong>
+                  </div>
+                  <div class="meta-row">
+                    <span>Last reading</span>
+                    <strong>${site.latest ? new Date(site.latest.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'No data'}</strong>
+                  </div>
+                  <div class="meta-row">
+                    <span>Battery</span>
+                    <strong>${site.latest ? `${site.latest.batt_pct ?? 0}%` : '—'}</strong>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        if (!alerts.length) {
+          els.alertList.innerHTML = '<li class="alert-item"><span class="alert-dot green"></span><div><strong>Everything looks calm</strong><p>No critical alerts right now.</p></div></li>';
+        } else {
+          els.alertList.innerHTML = alerts.slice(0, 6).map(alert => `
+            <li class="alert-item">
+              <span class="alert-dot ${alert.level}"></span>
+              <div>
+                <strong>${alert.name}</strong>
+                <p>${alert.text}</p>
+              </div>
+            </li>
+          `).join('');
+        }
+      }
+
+      function renderEmptyState(message) {
+        els.siteGrid.innerHTML = `<div class="empty-state">${message}. Use a demo PIN to unlock the dashboard.</div>`;
+        els.alertList.innerHTML = '<li class="alert-item"><span class="alert-dot amber"></span><div><strong>Please sign in</strong><p>Login to view live site and alert data.</p></div></li>';
+        els.heroSites.textContent = '0';
+        els.heroSurvival.textContent = '0%';
+        els.heroAlerts.textContent = '0';
+        els.lastUpdated.textContent = 'Waiting for login';
+        els.statHealthy.textContent = '0';
+        els.statWatch.textContent = '0';
+        els.statAlerts.textContent = '0';
+        els.statPlants.textContent = '0';
+      }
+
+      els.refreshBtn.addEventListener('click', loadDashboard);
+      els.loginBtn.addEventListener('click', openModal);
+      els.loginModal.addEventListener('click', (event) => {
+        if (event.target === els.loginModal) closeModal();
+      });
+
+      els.loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const pin = els.pinInput.value.trim();
+        if (!pin) return;
+
+        try {
+          await login(pin);
+        } catch (error) {
+          alert(error.message || 'Invalid PIN');
+        }
+      });
+
+      renderEmptyState('No access');
+    </script>
+  </body>
+</html>
+
