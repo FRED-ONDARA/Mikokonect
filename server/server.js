@@ -7,12 +7,13 @@ const { estimate } = require('./carbon');
 try { fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split('\n').forEach(l => { const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2]; }); } catch (e) {}
 const PORT = process.env.PORT || 3000;
 const DEVICE_KEY = process.env.DEVICE_KEY || 'change-me';
-const PINS = { volunteer: process.env.VOLUNTEER_PIN || '1111', lead: process.env.LEAD_PIN || '2222', partner: process.env.PARTNER_PIN || '3333' };
-const RANK = { partner: 1, volunteer: 2, lead: 3 };   // partner = view/download; volunteer = add records; lead = edit/delete
+const PINS = { volunteer: process.env.VOLUNTEER_PIN || '1111', lead: process.env.LEAD_PIN || '2222', guide: process.env.GUIDE_PIN || process.env.PARTNER_PIN || '3333' };
+const RANK = { guide: 1, volunteer: 2, lead: 3 };   // guide = view/download; volunteer = add records; lead = edit/delete
 
 const DB_FILE = path.join(__dirname, 'data', 'db.json');
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
 const db = fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) : { sites: [], readings: [], plantings: [], visits: [] };
+if (!db.users) db.users = [];
 let timer = null;
 const save = () => { clearTimeout(timer); timer = setTimeout(() => fs.writeFileSync(DB_FILE, JSON.stringify(db)), 300); };
 
@@ -21,11 +22,35 @@ const app = express();
 app.use(express.json({ limit: '200kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.post('/api/signup', (req, res) => {
+  const name = String(req.body.name || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const organization = String(req.body.organization || '').trim();
+  const plantationName = String(req.body.plantationName || '').trim();
+  const plantationLocation = String(req.body.plantationLocation || '').trim();
+  const role = ['volunteer', 'lead', 'guide'].includes(req.body.role) ? req.body.role : '';
+  if (!name || !organization || !plantationName || !plantationLocation || !role) return res.status(400).json({ error: 'Name, organization, plantation name, plantation location and role are required' });
+  const pin = PINS[role];
+  const existing = email ? db.users.find(u => u.email === email) : db.users.find(u => u.name === name && u.organization === organization);
+  if (existing) {
+    existing.name = name; existing.email = email; existing.organization = organization; existing.plantationName = plantationName; existing.plantationLocation = plantationLocation; existing.role = role; existing.updatedAt = new Date().toISOString();
+  } else {
+    db.users.push({ id: crypto.randomUUID(), name, email, organization, plantationName, plantationLocation, role, createdAt: new Date().toISOString() });
+  }
+  save();
+  res.json({ ok: true, pinSent: true, demoPin: pin, role, name, organization, plantationName, plantationLocation, message: `Registration complete. Your ${role} PIN is ${pin}` });
+});
+
 app.post('/api/login', (req, res) => {
-  const role = Object.keys(PINS).find(r => PINS[r] === String(req.body.pin));
-  if (!role) return res.status(401).json({ error: 'Wrong PIN' });
-  const token = crypto.randomBytes(16).toString('hex'); tokens.set(token, role);
-  res.json({ token, role });
+  const selectedRole = String(req.body.role || '');
+  const pin = String(req.body.pin || '');
+  const role = selectedRole && PINS[selectedRole] === pin ? selectedRole : Object.keys(PINS).find(r => PINS[r] === pin);
+  if (!role) return res.status(401).json({ error: 'Wrong PIN or role' });
+  const token = crypto.randomBytes(16).toString('hex');
+  tokens.set(token, role);
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const member = (email ? db.users.find(u => u.email === email && u.role === role) : null) || db.users.find(u => u.role === role) || null;
+  res.json({ token, role, member });
 });
 const need = min => (req, res, next) => {
   const role = tokens.get((req.headers.authorization || '').replace('Bearer ', ''));
@@ -102,15 +127,15 @@ app.delete('/api/records/:kind/:id', need('lead'), (req, res) => {
 });
 
 // read endpoints
-app.get('/api/sites', need('partner'), (req, res) => res.json(db.sites.map(s => publicSite(s, req.role))));
-app.get('/api/sites/:id/readings', need('partner'), (req, res) => {
+app.get('/api/sites', need('guide'), (req, res) => res.json(db.sites.map(s => publicSite(s, req.role))));
+app.get('/api/sites/:id/readings', need('guide'), (req, res) => {
   const since = Date.now() - (+req.query.days || 3) * 864e5;
   res.json(db.readings.filter(r => r.site === req.params.id && new Date(r.ts).getTime() >= since));
 });
-app.get('/api/sites/:id/records', need('partner'), (req, res) => res.json({ plantings: db.plantings.filter(p => p.site === req.params.id), visits: db.visits.filter(v => v.site === req.params.id) }));
-app.get('/api/alerts', need('partner'), (req, res) => res.json(db.sites.flatMap(s => alertsFor(s).map(a => ({ site: s.id, name: s.name, ...a })))));
-app.get('/api/devices', need('partner'), (req, res) => res.json(db.sites.map(s => { const r = latest(s.id); return { site: s.id, name: s.name, lastSeen: r ? r.ts : null, hoursAgo: r ? +hoursAgo(r.ts).toFixed(1) : null, batt_pct: r ? r.batt_pct : null }; })));
-app.get('/api/report.csv', need('partner'), (req, res) => {
+app.get('/api/sites/:id/records', need('guide'), (req, res) => res.json({ plantings: db.plantings.filter(p => p.site === req.params.id), visits: db.visits.filter(v => v.site === req.params.id) }));
+app.get('/api/alerts', need('guide'), (req, res) => res.json(db.sites.flatMap(s => alertsFor(s).map(a => ({ site: s.id, name: s.name, ...a })))));
+app.get('/api/devices', need('guide'), (req, res) => res.json(db.sites.map(s => { const r = latest(s.id); return { site: s.id, name: s.name, lastSeen: r ? r.ts : null, hoursAgo: r ? +hoursAgo(r.ts).toFixed(1) : null, batt_pct: r ? r.batt_pct : null }; })));
+app.get('/api/report.csv', need('guide'), (req, res) => {
   const rows = [['site', 'name', 'planted', 'alive_at_last_check', 'checked', 'survival_pct', 'last_visit', 'carbon_low_kgCO2e', 'carbon_mid', 'carbon_high', 'note']];
   db.sites.forEach(s => { const p = publicSite(s, req.role); rows.push([s.id, s.name, p.survival.planted, p.survival.alive ?? '', p.survival.checked ?? '', p.survival.rate ?? '', p.survival.lastVisit ?? '', p.carbon?.low ?? '', p.carbon?.medium ?? '', p.carbon?.high ?? '', 'Estimate only. Not verified. Not a tradable credit.']); });
   res.type('text/csv').attachment('mikokonect-report.csv').send(rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'));

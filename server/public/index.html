@@ -504,18 +504,61 @@
         line-height: 1.6;
       }
 
-      @media (max-width: 940px) {
-        .hero, .dashboard-grid { grid-template-columns: 1fr; }
-        .stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      }
+      /* Role experience and onboarding */
+      .mk-app { min-height: 100vh; }
+      .mk-nav { height: 76px; display:flex; align-items:center; justify-content:space-between; max-width:1180px; margin:auto; padding:0 24px; }
+      .mk-brand { display:flex; align-items:center; gap:10px; font-weight:800; }
+      .mk-brand i { width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#0b8068;color:white;font-style:normal; }
+      .mk-nav .nav-actions { display:flex; align-items:center; gap:10px; }
+      .mk-nav .text-btn { border:0;background:transparent;color:#315b50;font-weight:700;cursor:pointer; }
+      .landing { max-width:1180px;margin:auto;padding:18px 24px 48px; }
+      .landing-hero { min-height:520px;border-radius:34px;overflow:hidden;position:relative;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;background:linear-gradient(90deg,rgba(5,54,44,.92) 0%,rgba(5,54,44,.62) 50%,rgba(5,54,44,.05) 100%),url('https://images.unsplash.com/photo-1583212292454-1fe6229603b7?auto=format&fit=crop&w=1600&q=85') center/cover;color:white;box-shadow:var(--shadow); }
+      .landing-copy { padding:56px;max-width:650px; }
+      .landing-copy .eyebrow { background:rgba(255,255,255,.12);color:#dffbf4; }
+      .landing-copy h1 { margin:20px 0 14px;font-size:clamp(2.5rem,5vw,5.3rem);line-height:.98;letter-spacing:-.06em; }
+      .landing-copy p { max-width:560px;font-size:1.08rem;line-height:1.7;color:#d8eee7; }
+      .landing-actions { display:flex;gap:12px;margin-top:28px; }
+      .landing-actions .button { padding:14px 20px; }
+      .landing-actions .button.light { background:white;color:#0b8068; }
+      .impact-strip { display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px; }
+      .impact-card { border:1px solid var(--line);background:rgba(255,255,255,.78);border-radius:20px;padding:18px 20px; }
+      .impact-card strong { display:block;font-size:1.45rem;margin-bottom:4px; }
+      .impact-card span { color:var(--muted);font-size:.82rem; }
+      .auth-modal { max-width:920px!important;width:min(920px,calc(100% - 30px));display:grid;grid-template-columns:.85fr 1.15fr;padding:0!important;overflow:hidden; }
+      .auth-photo { min-height:560px;background:linear-gradient(180deg,rgba(5,69,55,.05),rgba(5,69,55,.7)),url('https://images.unsplash.com/photo-1551244072-5d12893278ab?auto=format&fit=crop&w=900&q=85') center/cover;position:relative; }
+      .auth-photo div { position:absolute;left:26px;bottom:24px;color:white;max-width:280px;font-weight:700;font-size:.92rem;line-height:1.5; }
+      .auth-form { padding:34px; }
+      /* .auth-form registration-layout */
+      .auth-form { max-height:calc(100vh - 40px); overflow-y:auto; }
 
-      @media (max-width: 640px) {
-        .app-shell { padding: 18px 14px 32px; }
-        .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
-        .topbar-actions { width: 100%; justify-content: space-between; }
-        .button { flex: 1; }
-        .stat-grid { grid-template-columns: 1fr; }
-      }
+      .tabs { display:grid;grid-template-columns:1fr 1fr;margin:18px 0;padding:4px;border-radius:13px;background:#edf6f2; }
+      .tabs button { border:0;background:transparent;padding:10px;border-radius:10px;color:var(--muted);font-weight:800;cursor:pointer; }
+      .tabs button.active { background:white;color:#0b8068;box-shadow:0 4px 14px rgba(17,92,66,.08); }
+      .role-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 18px; }
+      .role-card { border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;background:white;color:var(--muted); }
+      .role-card.active { border-color:#0b8068;background:#edf8f4;color:#0b8068;box-shadow:inset 0 0 0 1px #0b8068; }
+      .role-card strong { display:block;font-size:.82rem;margin-bottom:3px; }
+      .role-card span { font-size:.68rem; }
+      .auth-form .field input, .auth-form .field select { height:46px;border:1px solid var(--line);border-radius:12px;background:#f8fbfa;padding:0 13px; }
+      .pin-note { margin:14px 0 0;padding:12px;border-radius:12px;background:#edf8f4;color:#0b8068;font-size:.78rem;line-height:1.5; }
+      .role-shell { max-width:1180px;margin:auto;padding:18px 24px 50px; }
+      .role-header { display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0 20px; }
+      .role-header h2 { margin:4px 0 5px;font-size:2rem; }
+      .role-header p { margin:0;color:var(--muted); }
+      .role-nav { display:flex;gap:8px;margin-bottom:18px;overflow:auto; }
+      .role-nav button { border:1px solid var(--line);background:white;color:var(--muted);border-radius:999px;padding:9px 13px;font-weight:800;cursor:pointer;white-space:nowrap; }
+      .role-nav button.active { background:#0b8068;color:white; }
+      .workspace { display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);gap:18px; }
+      .workspace-main,.workspace-side { display:grid;gap:18px;align-content:start; }
+      .quick-actions { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px; }
+      .quick-action { border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfdfc;text-align:left;cursor:pointer; }
+      .quick-action strong { display:block;margin-bottom:5px; }.quick-action span { color:var(--muted);font-size:.78rem; }
+      .member-card { display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line); }
+      .avatar { width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#dcefe8;color:#0b8068;font-weight:800; }
+      .chart-bars { height:180px;display:flex;align-items:flex-end;gap:8px;padding:18px 22px 12px; }
+      .chart-bars span { flex:1;min-width:8px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#31c19a,#14785e); }
+      @media(max-width:820px){.landing-hero{grid-template-columns:1fr}.landing-copy{padding:34px}.impact-strip,.workspace,.quick-actions,.role-grid{grid-template-columns:1fr}.auth-photo{display:none}.auth-modal{grid-template-columns:1fr}.role-header{align-items:flex-start;gap:14px}.auth-form{padding:24px}.landing-copy h1{font-size:3rem}}
+      @media(max-width:560px){.mk-nav{padding:0 14px}.landing,.role-shell{padding:14px}.landing-hero{min-height:480px;border-radius:24px}.landing-copy{padding:24px}.landing-actions{flex-direction:column}.impact-strip{grid-template-columns:1fr}.nav-actions .text-btn{display:none}}
     </style>
   </head>
   <body>
@@ -635,7 +678,8 @@
     </div>
 
     <script>
-      const state = { token: '', role: 'partner' };
+      /* Legacy inline application code disabled below.
+      const legacyState = { token: '', role: 'partner' };
 
       const els = {
         refreshBtn: document.getElementById('refreshBtn'),
@@ -649,7 +693,7 @@
         heroSurvival: document.getElementById('heroSurvival'),
         heroAlerts: document.getElementById('heroAlerts'),
         lastUpdated: document.getElementById('lastUpdated'),
-        statHealthy: document.getElementById('statHealthy'),
+        statHealthy: document.getElementById('statHealthy',
         statWatch: document.getElementById('statWatch'),
         statAlerts: document.getElementById('statAlerts'),
         statPlants: document.getElementById('statPlants')
@@ -676,8 +720,8 @@
         if (!headers['Content-Type'] && !(options.body instanceof FormData)) {
           headers['Content-Type'] = 'application/json';
         }
-        if (state.token) {
-          headers.Authorization = `Bearer ${state.token}`;
+        if (legacyState.token) {
+          headers.Authorization = `Bearer ${legacyState.token}`;
         }
 
         const res = await fetch(path, { ...options, headers });
@@ -697,8 +741,8 @@
           body: JSON.stringify({ pin })
         });
 
-        state.token = result.token;
-        state.role = result.role;
+        legacyState.token = result.token;
+        legacyState.role = result.role;
         closeModal();
         await loadDashboard();
       }
@@ -822,7 +866,124 @@
         }
       });
 
-      renderEmptyState('No access');
+      document.body.innerHTML = `
+      <div class="mk-app"><nav class="mk-nav"><div class="mk-brand"><i>M</i><span>Mikokonect</span></div><div class="nav-actions"><button class="text-btn" id="howBtn">How it works</button><button class="button primary" id="openAuth">Sign in</button></div></nav>
+      <main id="mainView"></main></div>
+      <div id="authModal" class="modal" aria-hidden="true"><div class="modal-card auth-modal"><div class="auth-photo"><div>Community-led mangrove restoration across the Indian Ocean.</div></div><div class="auth-form">
+      <button id="closeAuth" class="text-btn" style="float:right">✕</button><h3 id="authTitle">Welcome to Mikokonect</h3><p id="authCopy" style="color:var(--muted)">Create your community account to continue.</p>
+      <div class="tabs"><button id="signupTab" class="active">Create account</button><button id="loginTab">Sign in</button></div>
+      <div id="signupView"><form id="signupForm">
+        <div class="field"><label>Full name</label><input name="name" required placeholder="Amina Mwinyi"></div>
+        <div class="field"><label>Email address (optional)</label><input name="email" type="email" placeholder="amina@example.org"></div>
+        <div class="field"><label>Organization</label><input name="organization" required placeholder="Gazi Youth Network"></div>
+        <div class="field"><label>Mangrove plantation name</label><input name="plantationName" required placeholder="Gazi Bay Restoration Site"></div>
+        <div class="field"><label>Plantation location</label><input name="plantationLocation" required placeholder="Gazi, Kwale County"></div>
+        <div class="field"><label>Choose your role</label></div>
+        <div class="role-grid" id="roleGrid"><div class="role-card active" data-role="volunteer"><strong>Volunteer</strong><span>Field updates · 1111</span></div><div class="role-card" data-role="lead"><strong>Leader</strong><span>Manage sites · 2222</span></div><div class="role-card" data-role="guide"><strong>Guide</strong><span>View reports · 3333</span></div></div>
+        <button class="button primary" style="width:100%" type="submit">Complete registration</button><div id="signupNote" class="pin-note" hidden></div>
+      </form></div>
+      <div id="loginView" hidden><form id="loginForm">
+        <div class="field"><label>Email (optional)</label><input name="email" type="email" placeholder="your@email.org"></div>
+        <div class="field"><label>Choose role</label></div>
+        <div class="role-grid" id="loginRoleGrid"><div class="role-card active" data-role="volunteer"><strong>Volunteer</strong><span>1111</span></div><div class="role-card" data-role="lead"><strong>Leader</strong><span>2222</span></div><div class="role-card" data-role="guide"><strong>Guide</strong><span>3333</span></div></div>
+        <div class="field"><label>Private access PIN</label><input name="pin" inputmode="numeric" maxlength="6" required placeholder="Enter PIN"></div>
+        <button class="button primary" style="width:100%" type="submit">Open dashboard</button>
+      </form></div>
+      </div></div></div>`;
+
+      const state={token:'',role:'',member:null,signupRole:'volunteer',loginRole:'volunteer',sites:[],alerts:[]};
+      const main=document.getElementById('mainView'), modal=document.getElementById('authModal');
+      function openAuth(){modal.classList.add('visible');modal.setAttribute('aria-hidden','false')} function closeAuth(){modal.classList.remove('visible');modal.setAttribute('aria-hidden','true')}
+      document.getElementById('openAuth').onclick=openAuth;document.getElementById('closeAuth').onclick=closeAuth;modal.onclick=e=>{if(e.target===modal)closeAuth()};
+
+      function landing(){main.innerHTML=`<section class="landing"><div class="landing-hero"><div class="landing-copy"><span class="eyebrow">Indian Ocean mangrove network</span><h1>Restore with roots. Monitor with purpose.</h1><p>Connect local volunteers, field officers and restoration partners through one transparent mangrove monitoring platform.</p><div class="landing-actions"><button class="button light" id="joinBtn">Join the network</button><button class="button secondary" id="demoBtn">Explore demo</button></div></div></div><div class="impact-strip"><div class="impact-card"><strong>4 living sites</strong><span>Coastal Kenya demo network</span></div><div class="impact-card"><strong>3,600 seedlings</strong><span>Tracked from planting to survival</span></div><div class="impact-card"><strong>One shared view</strong><span>Field teams, leads and partners</span></div></div></section>`;document.getElementById('joinBtn').onclick=openAuth;document.getElementById('demoBtn').onclick=()=>{switchAuth('login');openAuth()}}
+      function switchAuth(v){document.getElementById('signupView').hidden=v==='login';document.getElementById('loginView').hidden=v==='signup';document.getElementById('signupTab').classList.toggle('active',v==='signup');document.getElementById('loginTab').classList.toggle('active',v==='login');document.getElementById('authTitle').textContent=v==='signup'?'Welcome to Mikokonect':'Sign in to Mikokonect'}
+      document.getElementById('signupTab').onclick=()=>switchAuth('signup');document.getElementById('loginTab').onclick=()=>switchAuth('login');
+      document.querySelectorAll('#roleGrid .role-card').forEach(c=>c.onclick=()=>{document.querySelectorAll('#roleGrid .role-card').forEach(x=>x.classList.remove('active'));c.classList.add('active');state.signupRole=c.dataset.role});
+      document.querySelectorAll('#loginRoleGrid .role-card').forEach(c=>c.onclick=()=>{document.querySelectorAll('#loginRoleGrid .role-card').forEach(x=>x.classList.remove('active'));c.classList.add('active');state.loginRole=c.dataset.role});
+
+      async function api(path,opt={}){const h={'Content-Type':'application/json',...(opt.headers||{})};if(state.token)h.Authorization='Bearer '+state.token;const r=await fetch(path,{...opt,headers:h});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed');return d}
+      document.getElementById('signupForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b={name:f.get('name'),email:f.get('email'),organization:f.get('organization'),plantationName:f.get('plantationName'),plantationLocation:f.get('plantationLocation'),role:state.signupRole};try{const r=await api('/api/signup',{method:'POST',body:JSON.stringify(b)});const n=document.getElementById('signupNote');n.hidden=false;n.innerHTML=`<strong>Registration complete!</strong><br>${r.name} · ${r.organization}<br>${r.plantationName} — ${r.plantationLocation}<br><strong>Your ${r.role} PIN: ${r.demoPin}</strong>`;switchAuth('login')}catch(x){alert(x.message)}};
+      document.getElementById('loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{const r=await api('/api/login',{method:'POST',body:JSON.stringify({pin:f.get('pin'),role:state.loginRole,email:f.get('email')})});state.token=r.token;state.role=r.role;state.member=r.member;closeAuth();await loadWorkspace()}catch(x){alert(x.message)}};
+
+      async function loadWorkspace(){try{state.sites=await api('/api/sites');state.alerts=await api('/api/alerts')}catch(x){alert(x.message);return}if(state.role==='lead')lead();else if(state.role==='volunteer')volunteer();else guide()}
+      const label=()=>state.role==='lead'?'Leader':state.role==='volunteer'?'Volunteer':'Guide';
+      const name=()=>state.member?.name||label();
+      function shell(title,sub,content,nav){main.innerHTML=`<section class="role-shell"><div class="role-header"><div><span class="eyebrow">${label()} workspace</span><h2>${title}</h2><p>${sub}</p></div><button class="button secondary" id="logoutBtn">Sign out</button></div><div class="role-nav"><button class="active">${nav}</button><button>Sites</button><button>Records</button><button>Support</button></div>${content}</section>`;document.getElementById('logoutBtn').onclick=()=>{state.token='';state.role='';landing()}}
+      function cards(){return state.sites.map(s=>`<article class="site-card ${s.status}"><div class="site-header"><div><h4>${s.name}</h4><div class="site-id">${s.id}</div></div><span class="chip ${s.status}">${s.status}</span></div><div class="site-body"><div class="meta-row"><span>Survival</span><strong>${s.survival?.rate??0}%</strong></div><div class="progress"><span style="width:${Math.max(8,Math.min(100,s.survival?.rate||0))}%"></span></div><div class="meta-row"><span>Planted</span><strong>${s.survival?.planted||0}</strong></div><div class="meta-row"><span>Battery</span><strong>${s.latest?.batt_pct??'—'}%</strong></div></div></article>`).join('')}
+      function alerts(){return state.alerts.slice(0,5).map(a=>`<li class="alert-item"><span class="alert-dot ${a.level}"></span><div><strong>${a.name}</strong><p>${a.text}</p></div></li>`).join('')||'<li class="alert-item"><span class="alert-dot green"></span><div><strong>All clear</strong><p>No urgent alerts.</p></div></li>'}
+
+      function volunteer(){shell(`Karibu, ${name().split(' ')[0]}`,'Your field actions and the latest mangrove conditions',`<div class="workspace"><div class="workspace-main"><div class="panel"><div class="panel-header"><h3>Today's field actions</h3><span class="status-pill">${state.sites.length} active sites</span></div><div class="quick-actions"><button class="quick-action" id="plantBtn"><strong>＋ Add planting</strong><span>Record seedlings placed</span></button><button class="quick-action" id="visitBtn"><strong>✓ Condition check</strong><span>Count alive and dead</span></button><button class="quick-action" id="syncBtn"><strong>↻ Sync records</strong><span>Refresh site data</span></button></div></div><div class="panel"><div class="panel-header"><h3>Assigned mangrove sites</h3></div><div class="site-grid" style="padding:18px">${cards()}</div></div></div><aside class="workspace-side"><div class="panel"><div class="panel-header"><h3>Field alerts</h3></div><ul class="alert-list">${alerts()}</ul></aside></div>`,'Field log');document.getElementById('plantBtn').onclick=()=>record('plant');document.getElementById('visitBtn').onclick=()=>record('visit');document.getElementById('syncBtn').onclick=loadWorkspace}
+
+      function lead(){const avg=state.sites.length?Math.round(state.sites.reduce((n,s)=>n+(s.survival?.rate||0),0)/state.sites.length):0;shell(`Restoration command, ${name().split(' ')[0]}`,'Manage sites, review evidence and protect exact location data',`<div class="workspace"><div class="workspace-main"><div class="panel"><div class="panel-header"><h3>Network performance</h3><span class="status-pill">${avg}% average survival</span></div><div class="chart-bars">${state.sites.map(s=>`<span title="${s.name}" style="height:${Math.max(12,s.survival?.rate||25)}%"></span>`).join('')}</div></div><div class="panel"><div class="panel-header"><h3>Site management</h3><button class="button primary" id="newSite">Add site</button></div><div class="site-grid" style="padding:18px">${cards()}</div></div></div><aside class="workspace-side"><div class="panel"><div class="member-card"><div class="avatar">${name().charAt(0)}</div><div><strong>${name()}</strong><div class="site-id">Authorized project lead</div></div></div><ul class="alert-list">${alerts()}</ul></div></aside></div>`,'Command centre');document.getElementById('newSite').onclick=addSite}
+
+      function guide(){const planted=state.sites.reduce((n,s)=>n+(s.survival?.planted||0),0),red=state.sites.filter(s=>s.status==='red').length;const profile=state.member;shell(`Welcome, ${name().split(' ')[0]} `,'Explore restoration sites and share trusted field insights',`<div class="workspace"><div class="workspace-main"><div class="panel"><div class="panel-header"><h3>Community field guide</h3><span class="status-pill">${profile?.plantationName||'Your plantation'}</span></div><div class="site-grid" style="padding:18px">${cards()}</div></div><div class="panel"><div class="panel-header"><h3>Plantation passport</h3><button class="button primary" id="csvBtn">Download report</button></div><div class="stat-grid" style="margin:0"><div class="stat-card"><span class="label">Organization</span><strong style="font-size:1rem">${profile?.organization||'Community team'}</strong></div><div class="stat-card"><span class="label">Plantation</span><strong style="font-size:1rem">${profile?.plantationName||'Not set'}</strong></div><div class="stat-card"><span class="label">Location</span><strong style="font-size:1rem">${profile?.plantationLocation||'Not set'}</strong></div><div class="stat-card"><span class="label">Seedlings</span><strong>${planted}</strong></div></div></div></div><aside class="workspace-side"><div class="panel"><div class="member-card"><div class="avatar">${name().charAt(0)}</div><div><strong>${name()}</strong><div class="site-id">Verified community guide</div></div></div><div style="padding:18px"><div class="impact-card"><strong>${red} priority alerts</strong><span>Conditions that need local attention</span></div></div></div><div class="panel"><div class="panel-header"><h3>Story map</h3></div><ul class="alert-list">${alerts()}</ul></div></aside></div>`,'Guide map');document.getElementById('csvBtn').onclick=()=>window.open('/api/report.csv','_blank')}
+
+      function record(kind){const plant=kind==='plant';document.body.insertAdjacentHTML('beforeend',`<div id="recordModal" class="modal visible"><div class="modal-card" style="width:min(520px,calc(100% - 30px))"><button id="closeRecord" class="text-btn" style="float:right">✕</button><h3>${plant?'Add planting record':'Add condition check'}</h3><form id="recordForm"><div class="field"><label>Site</label><select name="site" required>${state.sites.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>${plant?'      <div class="field"><label>Number planted</label><input name="number" type="number" min="1" required></div><div class="field"><label>Species</label><input name="species" value="Rhizophora mucronata"></div>':'<div class="field"><label>Seedlings checked</label><input name="checked" type="number" min="0" required></div><div class="field"><label>Alive</label><input name="alive" type="number" min="0" required></div><div class="field"><label>Notes</label><input name="notes" placeholder="Healthy, heat stress, damage..."></div>'}<button class="button primary" style="width:100%;margin-top:18px">Save field record</button></form></div></div>`);const m=document.getElementById('recordModal');document.getElementById('closeRecord').onclick=()=>m.remove();document.getElementById('recordForm').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target).entries());try{await api(plant?'/api/plantings':'/api/visits',{method:'POST',body:JSON.stringify(b)});m.remove();await loadWorkspace()}catch(x){alert(x.message)}};}
+      function addSite(){document.body.insertAdjacentHTML('beforeend',`<div id="siteModal" class="modal visible"><div class="modal-card" style="width:min(520px,calc(100% - 30px))"><button id="closeSite" class="text-btn" style="float:right">✕</button><h3>Add or update site</h3><form id="siteForm"><div class="field"><label>Site ID</label><input name="id" placeholder="SITE-005" required></div><div class="field"><label>Site name</label><input name="name" required></div><div class="field"><label>Latitude</label><input name="lat" type="number" step="any" required></div><div class="field"><label>Longitude</label><input name="lon" type="number" step="any" required></div><button class="button primary" style="width:100%;margin-top:18px">Save protected site</button></form></div></div>`);const m=document.getElementById('siteModal');document.getElementById('closeSite').onclick=()=>m.remove();document.getElementById('siteForm').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target).entries());try{await api('/api/sites',{method:'POST',body:JSON.stringify(b)});m.remove();await loadWorkspace()}catch(x){alert(x.message)}}
+      landing();
+      */
+    </script>
+    <script>
+      const appState = { token: '', role: '' };
+
+      document.body.innerHTML = `
+        <div class="app-shell">
+          <nav class="topbar">
+            <div class="brand"><div class="brand-mark">M</div><div><h1>Mikokonect</h1><p>Mangrove restoration dashboard</p></div></div>
+            <div class="topbar-actions"><button class="button secondary" id="refreshBtn">Refresh</button><button class="button primary" id="loginBtn">Sign in</button></div>
+          </nav>
+          <main>
+            <section class="hero"><div class="hero-copy"><span class="eyebrow">Coastal resilience</span><h2>Monitor mangrove health from the field to the dashboard.</h2><p>Track site conditions, planting progress and restoration alerts.</p></div><div class="hero-panel"><span class="panel-label">Live overview</span><h3>Resilience pulse</h3><div class="metrics-stack"><div class="metric-tile">Sites monitored<strong id="heroSites">0</strong></div><div class="metric-tile">Urgent alerts<strong id="heroAlerts">0</strong></div></div></div></section>
+            <section class="dashboard-grid"><div class="panel"><div class="panel-header"><h3>Site portfolio</h3><span id="statusText">Sign in required</span></div><div id="siteGrid" class="site-grid"><div class="empty-state">Use Sign in to view live site data.</div></div></div><aside class="panel"><div class="panel-header"><h3>Alerts</h3></div><ul id="alertList" class="alert-list"><li class="alert-item"><span class="alert-dot amber"></span><div><strong>Please sign in</strong><p>Login to view live alerts.</p></div></li></ul></aside></section>
+          </main>
+        </div>
+        <div id="authModal" class="modal" aria-hidden="true"><div class="modal-card"><button id="closeAuth" class="text-btn" style="float:right">✕</button><h3>Sign in to Mikokonect</h3><form id="loginForm"><div class="field"><label for="pinInput">Demo access PIN</label><input id="pinInput" name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter PIN"></div><div class="field"><label for="roleInput">Role</label><select id="roleInput" name="role"><option value="volunteer">Volunteer — 1111</option><option value="lead">Leader — 2222</option><option value="guide">Guide — 3333</option></select></div><button class="button primary" type="submit" style="width:100%;margin-top:18px">Open dashboard</button></form></div></div>`;
+
+      const modal = document.getElementById('authModal');
+      const openModal = () => { modal.classList.add('visible'); modal.setAttribute('aria-hidden', 'false'); document.getElementById('pinInput').focus(); };
+      const closeModal = () => { modal.classList.remove('visible'); modal.setAttribute('aria-hidden', 'true'); };
+      document.getElementById('loginBtn').onclick = openModal;
+      document.getElementById('closeAuth').onclick = closeModal;
+      modal.onclick = event => { if (event.target === modal) closeModal(); };
+
+      async function api(path, options = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        if (appState.token) headers.Authorization = `Bearer ${appState.token}`;
+        const response = await fetch(path, { ...options, headers });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Request failed');
+        return data;
+      }
+
+      async function loadDashboard() {
+        try {
+          const sites = await api('/api/sites');
+          const alerts = await api('/api/alerts');
+          document.getElementById('heroSites').textContent = sites.length;
+          document.getElementById('heroAlerts').textContent = alerts.filter(a => a.level === 'red').length;
+          document.getElementById('statusText').textContent = 'Live data';
+          document.getElementById('siteGrid').innerHTML = sites.map(site => `<article class="site-card ${site.status}"><div class="site-header"><div><h4>${site.name}</h4><div class="site-id">${site.id}</div></div><span class="chip ${site.status}">${site.status}</span></div><div class="site-body"><div class="meta-row"><span>Survival</span><strong>${site.survival?.rate ?? 0}%</strong></div><div class="meta-row"><span>Planted</span><strong>${site.survival?.planted ?? 0}</strong></div><div class="meta-row"><span>Battery</span><strong>${site.latest?.batt_pct ?? '—'}%</strong></div></div></article>`).join('');
+          document.getElementById('alertList').innerHTML = alerts.length ? alerts.slice(0, 6).map(alert => `<li class="alert-item"><span class="alert-dot ${alert.level}"></span><div><strong>${alert.name}</strong><p>${alert.text}</p></div></li>`).join('') : '<li class="alert-item"><span class="alert-dot green"></span><div><strong>All clear</strong><p>No urgent alerts.</p></div></li>';
+        } catch (error) { alert(error.message); }
+      }
+
+      document.getElementById('loginForm').onsubmit = async event => {
+        event.preventDefault();
+        const pin = document.getElementById('pinInput').value.trim();
+        const role = document.getElementById('roleInput').value;
+        try {
+          const result = await api('/api/login', { method: 'POST', body: JSON.stringify({ pin, role }) });
+          appState.token = result.token;
+          appState.role = result.role;
+          closeModal();
+          await loadDashboard();
+          const loginButton = document.getElementById('loginBtn');
+          loginButton.textContent = 'Sign out';
+          loginButton.onclick = () => location.reload();
+        } catch (error) { alert(error.message || 'Invalid PIN'); }
+      };
+      document.getElementById('refreshBtn').onclick = () => appState.token ? loadDashboard() : openModal();
     </script>
   </body>
 </html>
