@@ -25,7 +25,7 @@ Notes:
 Press any button to wake the device. Press **checked** once per seedling checked and **alive** once per seedling alive, then **send**. The visit goes to the server (or the SD card if there is no signal).
 
 ## LED meaning
-Green is normal. Red means a sudden salinity change, water above the temperature limit, or low battery.
+Green is normal. Red means flooding, a sudden salinity change, water above the temperature limit, a disconnected temperature sensor, or low battery.
 
 ## Bucket test (Day 3)
 1. Put the probes in fresh water and note the raw values. Repeat in salty water. Set `SAL_FRESH_RAW` and `SAL_SEA_RAW`.

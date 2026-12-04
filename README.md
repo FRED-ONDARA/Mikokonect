@@ -35,6 +35,14 @@ npm start                # http://localhost:3000
 ```
 Demo PINs (from `.env.example`): volunteer `1111`, project lead `2222`, partner `3333`.
 
+## Free hosted demo (Render + Neon)
+1. Create a free PostgreSQL project on [Neon](https://neon.tech/) and copy its pooled connection string. It should include `sslmode=require`.
+2. Push this repository to GitHub. In Render, choose **New → Blueprint**, connect the repository, and let Render read `render.yaml`.
+3. When prompted, provide `DATABASE_URL` from Neon. Set `DEVICE_KEY`, `VOLUNTEER_PIN`, `LEAD_PIN`, and `GUIDE_PIN` to private values. The device's `DEVICE_KEY` must match Render's value.
+4. After deployment, open the `onrender.com` address and create a monitoring site as a lead.
+
+Render's free service may sleep when idle and take about a minute to wake. Neon suspends its free database when idle. This setup keeps application data in Neon; Render's own free Postgres expires after 30 days. The firmware currently sends plain HTTP, so do not point GSM at the public Render URL until its HTTPS transport is configured.
+
 | Role | Can do |
 |---|---|
 | volunteer | add planting and condition records |

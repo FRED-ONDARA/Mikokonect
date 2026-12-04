@@ -26,11 +26,12 @@
 #define SAL_SEA_RAW     2600          // reading in sea water   -> index 100
 #define TEMP_ALERT_C    35.0
 #define SAL_JUMP_ALERT  15.0          // index change between readings that turns LED red
+#define LOW_BATT_ALERT_PCT 15
 #define BATT_EMPTY_V    3.3
 #define BATT_FULL_V     4.2
 
 // ---- Network ----
-#define SERVER_HOST     "your-server.example.com"   // no http://
+#define SERVER_HOST     "10.13.4.245"   // no http://
 #define SERVER_PORT     80
 #define GSM_APN         "safaricom"
-#define ALERT_SMS_TO    "+254700000000"
+#define ALERT_SMS_TO    "+254180800133"

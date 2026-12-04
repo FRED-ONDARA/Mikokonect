@@ -2,4 +2,4 @@
 #pragma once
 #define WIFI_SSID   "your-wifi"
 #define WIFI_PASS   "your-password"
-#define DEVICE_KEY  "change-me-same-as-server-DEVICE_KEY"
+#define DEVICE_KEY  "SITE-001"

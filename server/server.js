@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { Pool } = require('pg');
 const { estimate } = require('./carbon');
 
 try { fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split('\n').forEach(l => { const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2]; }); } catch (e) {}
@@ -10,12 +11,29 @@ const DEVICE_KEY = process.env.DEVICE_KEY || 'change-me';
 const PINS = { volunteer: process.env.VOLUNTEER_PIN || '1111', lead: process.env.LEAD_PIN || '2222', guide: process.env.GUIDE_PIN || process.env.PARTNER_PIN || '3333' };
 const RANK = { guide: 1, volunteer: 2, lead: 3 };   // guide = view/download; volunteer = add records; lead = edit/delete
 
-const DB_FILE = path.join(__dirname, 'data', 'db.json');
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'db.json');
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-const db = fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) : { sites: [], readings: [], plantings: [], visits: [] };
+const emptyDb = { sites: [], readings: [], plantings: [], visits: [], users: [] };
+const db = fs.existsSync(DB_FILE) ? JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) : { ...emptyDb };
 if (!db.users) db.users = [];
+const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 let timer = null;
-const save = () => { clearTimeout(timer); timer = setTimeout(() => fs.writeFileSync(DB_FILE, JSON.stringify(db)), 300); };
+const persist = async () => {
+  if (pool) {
+    await pool.query(
+      'INSERT INTO mikokonect_state (id, state) VALUES (1, $1::jsonb) ON CONFLICT (id) DO UPDATE SET state = EXCLUDED.state',
+      [JSON.stringify(db)]
+    );
+    return;
+  }
+  fs.writeFileSync(DB_FILE, JSON.stringify(db));
+};
+const save = () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    persist().catch(err => console.error('Failed to persist application data:', err));
+  }, 300);
+};
 
 const tokens = new Map();
 const app = express();
@@ -107,6 +125,9 @@ app.post('/api/readings', deviceOnly, (req, res) => {
 });
 app.post('/api/visits', deviceOrVolunteer, (req, res) => {
   const b = req.body; if (!b.site || b.alive == null) return res.status(400).json({ error: 'site and alive required' });
+  if (!db.sites.find(s => s.id === b.site)) return res.status(404).json({ error: 'Unknown site. Create it first.' });
+  if (Number(b.checked) < 0 || Number(b.alive) < 0) return res.status(400).json({ error: 'Counts cannot be negative' });
+  if (Number(b.alive) > Number(b.checked)) return res.status(400).json({ error: 'Alive count cannot exceed checked count' });
   db.visits.push({ id: crypto.randomUUID(), site: b.site, ts: b.ts || new Date().toISOString(), checked: +b.checked || 0, alive: +b.alive, dead: +b.dead || 0,
     height_cm: b.height_cm ?? null, notes: b.notes || '', source: req.headers['x-device-key'] ? 'device' : 'phone' });
   save(); res.json({ ok: true });
@@ -142,4 +163,21 @@ app.get('/api/report.csv', need('guide'), (req, res) => {
   res.type('text/csv').attachment('mikokonect-report.csv').send(rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'));
 });
 
-app.listen(PORT, () => console.log(`Mikokonect running on http://localhost:${PORT}`));
+async function start() {
+  if (pool) {
+    await pool.query('CREATE TABLE IF NOT EXISTS mikokonect_state (id integer PRIMARY KEY CHECK (id = 1), state jsonb NOT NULL)');
+    const result = await pool.query('SELECT state FROM mikokonect_state WHERE id = 1');
+    if (result.rows.length) {
+      Object.assign(db, result.rows[0].state);
+      if (!db.users) db.users = [];
+    } else {
+      await persist();
+    }
+  }
+  app.listen(PORT, () => console.log(`Mikokonect running on port ${PORT}`));
+}
+
+start().catch(err => {
+  console.error('Failed to initialize Mikokonect storage:', err);
+  process.exitCode = 1;
+});

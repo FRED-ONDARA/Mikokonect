@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: mikokonect
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DEVICE_KEY
+        sync: false
+      - key: VOLUNTEER_PIN
+        sync: false
+      - key: LEAD_PIN
+        sync: false
+      - key: GUIDE_PIN
+        sync: false
