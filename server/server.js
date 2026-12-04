@@ -90,7 +90,8 @@ function alertsFor(s) {
 }
 function publicSite(s, role) {
   const sv = survival(s.id), al = alertsFor(s), exact = role === 'lead';
-  return { id: s.id, name: s.name, lat: exact ? s.lat : +s.lat.toFixed(2), lon: exact ? s.lon : +s.lon.toFixed(2),
+  return { id: s.id, name: s.name, dataMode: s.name.toLowerCase().includes('(demo)') ? 'demonstration' : 'field',
+    lat: exact ? s.lat : +s.lat.toFixed(2), lon: exact ? s.lon : +s.lon.toFixed(2),
     locationNote: exact ? 'exact' : 'rounded for protection',
     status: al.some(a => a.level === 'red') ? 'red' : al.length ? 'amber' : 'green', alerts: al, survival: sv, latest: latest(s.id) || null,
     carbon: sv.alive != null ? estimate(Math.round(sv.alive / Math.max(sv.checked, 1) * sv.planted), ageYears(s.id)) : null };

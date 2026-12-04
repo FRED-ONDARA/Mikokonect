@@ -22,6 +22,7 @@ Water level (tide and hours flooded), saltiness-change index, water temperature,
 
 ### Website, see `server/`
 Site map, live charts, planting log, condition check log, automatic survival rate, alerts, CSV report (PDF via print), device health, offline-capable forms, role-based login.
+The workspace also supports light, dark and system appearance preferences, saved locally in the browser.
 
 ## Quick start (website, 2 minutes)
 Requires Node.js 18+.
