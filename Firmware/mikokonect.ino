@@ -35,6 +35,7 @@ bool sdOk = false;
 bool rtcAvailable = false;
 
 struct Reading { float levelCm, sal, tempC, battV; int battPct; bool flooded, unusual; String ts; };
+static const char *FIRMWARE_VERSION = "1.1.0";
 
 float mapf(float x, float a, float b, float c, float d) {
   if (fabs(b - a) < 0.0001f) return c;
@@ -81,8 +82,11 @@ Reading measure() {
 String toJson(const Reading &r) {
   StaticJsonDocument<320> d;
   d["site"] = SITE_ID; d["ts"] = r.ts; d["level_cm"] = round(r.levelCm * 10) / 10.0;
+  d["device_id"] = DEVICE_ID;
   d["salinity_index"] = round(r.sal * 10) / 10.0; d["temp_c"] = round(r.tempC * 10) / 10.0;
   d["flood_min_today"] = floodMinToday; d["batt_pct"] = r.battPct; d["batt_v"] = round(r.battV * 100) / 100.0;
+  d["sequence"] = String((uint32_t)(millis() ^ (uint32_t)rtc.now().unixtime()));
+  d["firmware_version"] = FIRMWARE_VERSION;
   String s; serializeJson(d, s); return s;
 }
 
@@ -113,7 +117,7 @@ bool postWifi(const String &path, const String &body) {
   WiFiClientSecure client;
   client.useBuiltinCACertBundle();
   HTTPClient http;
-  if (!http.begin(client, String("https://") + SERVER_HOST + ":" + SERVER_PORT + path)) return false;
+  http.begin(String("http://") + SERVER_HOST + ":" + SERVER_PORT + path);
   http.addHeader("Content-Type", "application/json");
   http.addHeader("x-device-key", DEVICE_KEY);
   int code = http.POST(body); http.end();
@@ -155,6 +159,18 @@ void flushPending() {
   flushPendingFile("/pending_visits.ndjson", "/api/visits");
 }
 
+void flushPendingVisits() {
+  if (!sdOk || !SD.exists("/pending_visits.ndjson")) return;
+  File f = SD.open("/pending_visits.ndjson"); if (!f) return;
+  String keep = "";
+  while (f.available()) {
+    String line = f.readStringUntil('\n'); line.trim(); if (!line.length()) continue;
+    if (!post("/api/visits", line)) keep += line + "\n";
+  }
+  f.close(); SD.remove("/pending_visits.ndjson");
+  if (keep.length()) { File g = SD.open("/pending_visits.ndjson", FILE_WRITE); g.print(keep); g.close(); }
+}
+
 void setLeds(bool unusual) { digitalWrite(PIN_LED_G, !unusual); digitalWrite(PIN_LED_R, unusual); }
 
 void visitMode() {   // volunteers: + checked, + alive, SEND saves the visit
@@ -162,43 +178,10 @@ void visitMode() {   // volunteers: + checked, + alive, SEND saves the visit
   bool chkLatched = false, alvLatched = false, sendLatched = false;
   show("Visit mode", "Chk+ Alv+ Send");
   while (millis() - last < 45000) {
-    if (digitalRead(PIN_BTN_CHK) == LOW) chkLatched = false;
-    else if (!chkLatched) {
-      delay(35);
-      if (digitalRead(PIN_BTN_CHK) == HIGH) {
-        chkLatched = true;
-        checked++;
-        last = millis();
-        show("Checked: " + String(checked), "Alive: " + String(alive));
-      }
-    }
-
-    if (digitalRead(PIN_BTN_ALV) == LOW) alvLatched = false;
-    else if (!alvLatched) {
-      delay(35);
-      if (digitalRead(PIN_BTN_ALV) == HIGH) {
-        alvLatched = true;
-        alive = min(alive + 1, checked);
-        last = millis();
-        show("Checked: " + String(checked), "Alive: " + String(alive));
-      }
-    }
-
-    if (digitalRead(PIN_BTN_SEND) == LOW) sendLatched = false;
-    else if (!sendLatched) {
-      delay(35);
-      if (digitalRead(PIN_BTN_SEND) == HIGH) {
-        sendLatched = true;
-        last = millis();
-        if (checked == 0) {
-          show("Nothing to send", "Press checked first");
-          delay(1200);
-        } else {
-      StaticJsonDocument<200> d;
-      d["site"] = SITE_ID;
-      d["ts"] = stamp(rtcAvailable ? rtc.now() : DateTime(F(__DATE__), F(__TIME__)));
-      d["checked"] = checked;
-      d["alive"] = min(alive, checked);
+    if (digitalRead(PIN_BTN_CHK)) { checked++; last = millis(); show("Checked: " + String(checked), "Alive: " + String(alive)); delay(300); }
+    if (digitalRead(PIN_BTN_ALV)) { alive++; last = millis(); show("Checked: " + String(checked), "Alive: " + String(alive)); delay(300); }
+    if (digitalRead(PIN_BTN_SEND) && checked > 0) {
+      StaticJsonDocument<200> d; d["site"] = SITE_ID; d["ts"] = stamp(rtc.now()); d["checked"] = checked; d["alive"] = min(alive, checked);
       String body; serializeJson(d, body);
       sdAppend("/visits.ndjson", body);
       bool ok = post("/api/visits", body);
@@ -241,8 +224,8 @@ void setup() {
 
   String body = toJson(r);
   sdAppend("/readings.ndjson", body);          // always keep a local copy
-  if (post("/api/readings", body)) flushPending();
-  else { sdAppend("/pending.ndjson", body); if (r.unusual) sendSms(r); }
+  if (post("/api/readings", body)) { flushPending(); flushPendingVisits(); }
+  else { sdAppend("/pending.ndjson", body); flushPendingVisits(); if (r.unusual) sendSms(r); }
   delay(4000);
   sleepNow();
 }

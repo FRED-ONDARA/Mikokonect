@@ -1,6 +1,7 @@
 #pragma once
 // ---- Site identity ----
 #define SITE_ID          "SITE-001"
+#define DEVICE_ID        "legacy-SITE-001"
 #define READ_INTERVAL_MIN 15          // minutes between readings (deep sleep between)
 
 // ---- Pins ----

@@ -1,6 +1,7 @@
 node_modules/
 server/data/
 .env
+.env.php
 *.log
 .DS_Store
 firmware/mikokonect/secrets.h

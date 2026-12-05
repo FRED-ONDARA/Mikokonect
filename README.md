@@ -105,3 +105,19 @@ docs/wiring.md         Parts list, pin map, calibration, bucket test
 
 ## Licence
 MIT, see `LICENSE`.
+
+## PHP/MySQL implementation
+
+The PHP migration is under `server/src`, `server/public/api`, and `database/`.
+
+1. Start Apache and MySQL from XAMPP.
+2. Copy `server/.env.php.example` to `server/.env.php` and set local database and credential values.
+3. Run `C:\xampp\php\php.exe server\scripts\setup_mysql.php`.
+4. Run `C:\xampp\php\php.exe server\scripts\migrate_json_to_mysql.php`.
+5. Serve `server/public` with Apache or PHP:
+   ```bash
+   C:\xampp\php\php.exe -S localhost:3000 -t server/public server/public/router.php
+   ```
+
+The PHP API preserves the existing endpoints under `/api/*`. Demo data is explicitly
+identified by the migration and site seed names.
