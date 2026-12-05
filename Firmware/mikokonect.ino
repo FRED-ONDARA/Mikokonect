@@ -1,13 +1,15 @@
 /*
  * Mikokonect - mangrove site monitor (ESP32)
  * Reads tide level, salinity-change index, water temperature; logs to SD;
- * sends over WiFi, else GSM (GPRS), else SMS alert. Volunteers log visits with buttons.
- * Libraries: OneWire, DallasTemperature, RTClib, LiquidCrystal_I2C, TinyGSM, ArduinoHttpClient, ArduinoJson.
+ * sends over WiFi HTTPS. GSM is used for SMS alerts; offline readings stay on SD.
+ * Libraries: OneWire, DallasTemperature, RTClib, LiquidCrystal_I2C, TinyGSM, ArduinoJson.
  */
 #define TINY_GSM_MODEM_SIM800
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <time.h>
 #include <Wire.h>
 #include <SPI.h>
 #include <SD.h>
@@ -16,7 +18,6 @@
 #include <DallasTemperature.h>
 #include <LiquidCrystal_I2C.h>
 #include <TinyGsmClient.h>
-#include <ArduinoHttpClient.h>
 #include <ArduinoJson.h>
 #include "config.h"
 #include "secrets.h"
@@ -97,8 +98,22 @@ bool postWifi(const String &path, const String &body) {
     for (int i = 0; i < 20 && WiFi.status() != WL_CONNECTED; i++) delay(500);
   }
   if (WiFi.status() != WL_CONNECTED) return false;
+  struct tm timeinfo;
+  if (!getLocalTime(&timeinfo, 50) || timeinfo.tm_year < 124) {
+    configTime(0, 0, "pool.ntp.org", "time.nist.gov");
+    bool timeReady = false;
+    for (int i = 0; i < 20; i++) {
+      if (getLocalTime(&timeinfo, 1000) && timeinfo.tm_year >= 124) {
+        timeReady = true;
+        break;
+      }
+    }
+    if (!timeReady) return false;
+  }
+  WiFiClientSecure client;
+  client.useBuiltinCACertBundle();
   HTTPClient http;
-  http.begin(String("http://") + SERVER_HOST + ":" + SERVER_PORT + path);
+  if (!http.begin(client, String("https://") + SERVER_HOST + ":" + SERVER_PORT + path)) return false;
   http.addHeader("Content-Type", "application/json");
   http.addHeader("x-device-key", DEVICE_KEY);
   int code = http.POST(body); http.end();
@@ -112,21 +127,7 @@ bool gsmBegin() {
   if (!modem.restart() || !modem.waitForNetwork(30000L)) return false;
   gsmUp = true; return true;
 }
-bool postGsm(const String &path, const String &body) {
-  if (!gsmBegin() || !modem.gprsConnect(GSM_APN)) return false;
-  TinyGsmClient client(modem);
-  HttpClient http(client, SERVER_HOST, SERVER_PORT);
-  http.setHttpResponseTimeout(8000);
-  http.beginRequest(); http.post(path);
-  http.sendHeader("Content-Type", "application/json");
-  http.sendHeader("Content-Length", body.length());
-  http.sendHeader("x-device-key", DEVICE_KEY);
-  http.beginBody(); http.print(body); http.endRequest();
-  int code = http.responseStatusCode();
-  modem.gprsDisconnect();
-  return code >= 200 && code < 300;
-}
-bool post(const String &path, const String &body) { return postWifi(path, body) || postGsm(path, body); }
+bool post(const String &path, const String &body) { return postWifi(path, body); }
 
 void sendSms(const Reading &r) {   // last resort: short message
   if (!gsmBegin()) return;

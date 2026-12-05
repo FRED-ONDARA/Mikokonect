@@ -41,7 +41,9 @@ Demo PINs (from `.env.example`): volunteer `1111`, project lead `2222`, partner 
 3. When prompted, provide `DATABASE_URL` from Neon. Set `DEVICE_KEY`, `VOLUNTEER_PIN`, `LEAD_PIN`, and `GUIDE_PIN` to private values. The device's `DEVICE_KEY` must match Render's value.
 4. After deployment, open the `onrender.com` address and create a monitoring site as a lead.
 
-Render's free service may sleep when idle and take about a minute to wake. Neon suspends its free database when idle. This setup keeps application data in Neon; Render's own free Postgres expires after 30 days. The firmware currently sends plain HTTP, so do not point GSM at the public Render URL until its HTTPS transport is configured.
+Render's free service may sleep when idle and take about a minute to wake. Neon suspends its free database when idle. This setup keeps application data in Neon; Render's own free Postgres expires after 30 days. Firmware sends data to Render over verified HTTPS on WiFi. The SIM800L is used for SMS only; GSM data uploads are disabled because the current TinyGSM SIM800 support does not validate server certificates.
+
+To load the four demo sites into Neon, run `npm run seed` once from the `server/` directory in a shell where `DATABASE_URL` is set to the Neon connection string (for example, Render Shell if available). The script skips seeding when it finds existing data. Restart the web service afterward so it reloads the seeded state. Do not add the seed command to the build command; it is a one-time operation.
 
 | Role | Can do |
 |---|---|
@@ -58,12 +60,12 @@ curl -X POST localhost:3000/api/sites -H "Authorization: Bearer $TOKEN" -H 'Cont
 
 ## Quick start (firmware)
 1. Install the Arduino IDE with the **ESP32** board package.
-2. Install libraries: OneWire, DallasTemperature, RTClib, LiquidCrystal_I2C, TinyGSM, ArduinoHttpClient, ArduinoJson.
+2. Install libraries: OneWire, DallasTemperature, RTClib, LiquidCrystal_I2C, TinyGSM, ArduinoJson.
 3. Edit `firmware/mikokonect/config.h` (site ID, server host, calibration) and `secrets.h` (WiFi, `DEVICE_KEY`, which must match the server).
 4. Wire it up using `docs/wiring.md`, then upload `mikokonect.ino`.
 5. Calibrate in a bucket: record raw readings in fresh water, sea water, dry and fully wet, and put them in `config.h`.
 
-The server must be reachable from the device. For the demo, run it on a laptop on the same WiFi (use the laptop's IP as `SERVER_HOST`, port `3000`) or deploy it to any Node host. GSM uses plain HTTP, so keep the device key secret and consider a proxy for production.
+For Render, set `SERVER_HOST` to the service hostname without a scheme or trailing slash and use port `443`; WiFi requests use HTTPS and validate against the ESP32 core's built-in CA bundle. The firmware no longer sends readings over GSM. If WiFi is unavailable, readings remain queued on the SD card and GSM can still send SMS alerts. The current HTTPS-only firmware cannot connect to a local server over plain HTTP.
 
 ## API
 | Method and path | Who | Purpose |

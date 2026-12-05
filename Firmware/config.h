@@ -31,7 +31,7 @@
 #define BATT_FULL_V     4.2
 
 // ---- Network ----
-#define SERVER_HOST     "10.13.4.245"   // no http://
-#define SERVER_PORT     80
+#define SERVER_HOST     "mikokonect-y44d.onrender.com"   // no scheme or trailing slash
+#define SERVER_PORT     443
 #define GSM_APN         "safaricom"
 #define ALERT_SMS_TO    "+254180800133"
