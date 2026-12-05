@@ -24,6 +24,38 @@ sites.forEach((s, si) => {
   db.visits.push({ id: crypto.randomUUID(), site: s.id, ts: new Date(now - 5 * 864e5).toISOString(), checked: p.planted, alive: p.alive, dead: p.planted - p.alive, height_cm: 60,
     notes: s.id === 'SITE-003' ? 'Heat stress, crab damage, silt build-up' : 'Healthy', source: 'phone' });
 });
+
+function mergeDemoData(current) {
+  const source = current && typeof current === 'object' ? current : {};
+  const state = {
+    ...source,
+    sites: Array.isArray(source.sites) ? [...source.sites] : [],
+    readings: Array.isArray(source.readings) ? [...source.readings] : [],
+    plantings: Array.isArray(source.plantings) ? [...source.plantings] : [],
+    visits: Array.isArray(source.visits) ? [...source.visits] : [],
+    users: Array.isArray(source.users) ? [...source.users] : []
+  };
+  if (state.demoSeeded) {
+    return { state, addedSites: [], addedReadings: [], addedPlantings: [], addedVisits: [], skippedSiteIds: [] };
+  }
+
+  const existingSiteIds = new Set(state.sites.map(site => site.id));
+  const addedSites = sites.filter(site => !existingSiteIds.has(site.id));
+  const skippedSiteIds = sites.filter(site => existingSiteIds.has(site.id)).map(site => site.id);
+  const addedSiteIds = new Set(addedSites.map(site => site.id));
+  const addedReadings = db.readings.filter(reading => addedSiteIds.has(reading.site));
+  const addedPlantings = db.plantings.filter(planting => addedSiteIds.has(planting.site));
+  const addedVisits = db.visits.filter(visit => addedSiteIds.has(visit.site));
+
+  state.sites.push(...addedSites);
+  state.readings.push(...addedReadings);
+  state.plantings.push(...addedPlantings);
+  state.visits.push(...addedVisits);
+  if (addedSites.length) state.demoSeeded = true;
+
+  return { state, addedSites, addedReadings, addedPlantings, addedVisits, skippedSiteIds };
+}
+
 async function seedPostgres() {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   let client;
@@ -38,17 +70,18 @@ async function seedPostgres() {
       [JSON.stringify({ sites: [], readings: [], plantings: [], visits: [], users: [] })]
     );
     const result = await client.query('SELECT state FROM mikokonect_state WHERE id = 1 FOR UPDATE');
-    const current = result.rows[0].state;
-    if (Object.values(current).some(value => Array.isArray(value) && value.length > 0)) {
+    const merged = mergeDemoData(result.rows[0].state);
+    if (!merged.addedSites.length) {
       await client.query('COMMIT');
       inTransaction = false;
-      console.log('Database already contains data; seed skipped.');
+      console.log('No demo sites added; the demo seed was already applied or all sample site IDs are in use.');
       return;
     }
-    await client.query('UPDATE mikokonect_state SET state = $1::jsonb WHERE id = 1', [JSON.stringify(db)]);
+    await client.query('UPDATE mikokonect_state SET state = $1::jsonb WHERE id = 1', [JSON.stringify(merged.state)]);
     await client.query('COMMIT');
     inTransaction = false;
-    console.log('Seeded', sites.length, 'sites,', db.readings.length, 'readings in PostgreSQL.');
+    console.log('Added', merged.addedSites.length, 'demo sites,', merged.addedReadings.length, 'readings in PostgreSQL.');
+    if (merged.skippedSiteIds.length) console.log('Existing site IDs left unchanged:', merged.skippedSiteIds.join(', '));
   } catch (error) {
     if (client && inTransaction) {
       try {
@@ -75,7 +108,11 @@ async function main() {
   console.log('Seeded', sites.length, 'sites,', db.readings.length, 'readings.');
 }
 
-main().catch(error => {
-  console.error('Failed to seed application data:', error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(error => {
+    console.error('Failed to seed application data:', error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { mergeDemoData };

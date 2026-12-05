@@ -43,7 +43,7 @@ Demo PINs (from `.env.example`): volunteer `1111`, project lead `2222`, partner 
 
 Render's free service may sleep when idle and take about a minute to wake. Neon suspends its free database when idle. This setup keeps application data in Neon; Render's own free Postgres expires after 30 days. Firmware sends data to Render over verified HTTPS on WiFi. The SIM800L is used for SMS only; GSM data uploads are disabled because the current TinyGSM SIM800 support does not validate server certificates.
 
-To load the four demo sites into Neon, run `npm run seed` once from the `server/` directory in a shell where `DATABASE_URL` is set to the Neon connection string (for example, Render Shell if available). The script skips seeding when it finds existing data. Restart the web service afterward so it reloads the seeded state. Do not add the seed command to the build command; it is a one-time operation.
+To add the four demo sites to Neon, run `npm run seed` once from the `server/` directory in a shell where `DATABASE_URL` is set to the Neon connection string. The script preserves existing records and skips demo site IDs already in use. Restart the web service afterward so it reloads the seeded state. Do not add the seed command to the build command; it is a one-time operation.
 
 | Role | Can do |
 |---|---|
