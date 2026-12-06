@@ -1,5 +1,4 @@
-// Copy to secrets.h (git-ignored) and fill in.
 #pragma once
-#define WIFI_SSID   "your-wifi"
-#define WIFI_PASS   "your-password"
+#define WIFI_SSID   "Mikokonect"
+#define WIFI_PASS   "Luther@123"
 #define DEVICE_KEY  "SITE-001"
