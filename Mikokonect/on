@@ -1,0 +1,13 @@
+ Firmware/mikokonect/config.h       |  37 [31m-----[m
+ Firmware/mikokonect/mikokonect.ino | 249 [31m------------------------------[m
+ README.md                          |  20 [32m++[m[31m-[m
+ package-lock.json                  | 149 [32m+++++++++++++++++[m[31m-[m
+ package.json                       |   3 [32m+[m[31m-[m
+ server/package.json                |   2 [32m+[m[31m-[m
+ server/public/app.css              |  50 [32m++++++[m
+ server/public/app.js               | 221 [32m+++++++++++++++++++++++++[m[31m--[m
+ server/seed.js                     |  73 [32m++++++[m[31m---[m
+ server/seed.test.js                |  26 [32m+++[m[31m-[m
+ server/server.js                   | 250 [32m+++++++++++++++++++++++++++[m[31m---[m
+ server/src/Api.php                 | 305 [32m+++++++++++++++++++++++++++++++++++++[m
+ 12 files changed, 1033 insertions(+), 352 deletions(-)

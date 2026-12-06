@@ -1,17 +1,25 @@
 services:
   - type: web
-    name: mikokonect
-    runtime: node
+    name: mikokonect-php
+    runtime: docker
     plan: free
     region: frankfurt
-    rootDir: server
-    buildCommand: npm install
-    startCommand: npm start
-    healthCheckPath: /
+    rootDir: Mikokonect
+    healthCheckPath: /api/health
     envVars:
-      - key: NODE_ENV
+      - key: APP_ENV
         value: production
-      - key: DATABASE_URL
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        value: Mikokonect
+      - key: DB_SSL_CA
+        value: /etc/secrets/aiven-ca.pem
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
         sync: false
       - key: DEVICE_KEY
         sync: false

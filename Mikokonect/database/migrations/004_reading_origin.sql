@@ -1,0 +1,1 @@
+-- setup_mysql.php adds the origin column when it is missing, for existing installs.

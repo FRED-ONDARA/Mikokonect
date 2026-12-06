@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f2">
+  <title>Mikokonect | Mangrove Restoration Intelligence</title>
+  <script>
+    (function () {
+      try {
+        var preference = localStorage.getItem('miko_theme') || 'system';
+        if (!['light', 'dark', 'system'].includes(preference)) preference = 'system';
+        var dark = preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themePreference = preference;
+      } catch (_) {
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.dataset.themePreference = 'system';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="onlineBar" class="connection-bar" role="status" aria-live="polite"></div>
+
+  <header id="publicNav" class="public-nav">
+    <a class="brand" href="#landing" data-nav="landing" aria-label="Mikokonect home">
+      <svg class="brand-symbol" viewBox="0 0 44 44" aria-hidden="true"><rect class="brand-symbol-bg" x="1" y="1" width="42" height="42" rx="13"/><path class="brand-symbol-line" d="M22 29V17m0 7c-5 0-8-3-9-7 5 0 8 2 9 7Zm0-4c0-5 3-8 8-9 0 5-2 8-8 9Zm0 9-5 4m5-4 5 4m-13-7c2 1 4 1 6 1m10-1c-2 1-4 1-6 1M10 37c2 1 4 1 6 0m2 0c2 1 4 1 6 0m2 0c2 1 4 1 6 0"/></svg>
+      <span><strong>Mikokonect</strong><small>Restoration intelligence</small></span>
+    </a>
+    <nav class="public-links" aria-label="Public navigation">
+      <a href="#landing">About</a><a href="#how">How it works</a><a href="#impact">Impact</a>
+    </nav>
+    <div class="public-nav-actions">
+      <div class="theme-control">
+        <button class="icon-btn theme-trigger" type="button" data-action="toggle-theme-menu" aria-label="Choose appearance" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <div class="theme-menu" role="menu" hidden>
+          <span class="theme-menu-label">Appearance</span>
+          <button type="button" role="menuitemradio" data-theme-choice="light">Light <span>☀</span></button>
+          <button type="button" role="menuitemradio" data-theme-choice="dark">Dark <span>☾</span></button>
+          <button type="button" role="menuitemradio" data-theme-choice="system">System <span>◐</span></button>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="button" data-action="open-login">Open platform</button>
+    </div>
+  </header>
+
+  <main id="publicView">
+    <section id="landing" class="landing-hero">
+      <div class="hero-media" aria-hidden="true"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <span class="eyebrow light">Coastal restoration, measured</span>
+        <h1>Mangroves are living infrastructure.</h1>
+        <p>Mikokonect connects field observations, low-cost monitoring and community stewardship in one practical platform.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" data-action="open-login">Explore the platform</button>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+      </div>
+      <div class="hero-proof" id="heroProof"><span>Sensor-ready workflow</span><strong>Field to dashboard</strong></div>
+    </section>
+
+    <section id="how" class="public-section">
+      <div class="section-heading"><span class="eyebrow">One connected workflow</span><h2>From the shoreline to decisions</h2></div>
+      <div class="process-grid">
+        <article><span>01</span><h3>Measure</h3><p>Solar-powered sensors capture water level, temperature, salinity change and device health.</p></article>
+        <article><span>02</span><h3>Record</h3><p>Volunteers log planting and condition checks, even when mobile connectivity is poor.</p></article>
+        <article><span>03</span><h3>Act</h3><p>Teams see conditions, compare sites and prioritise intervention from clear evidence.</p></article>
+      </div>
+    </section>
+
+    <section id="impact" class="impact-band">
+      <div><span class="eyebrow light">Built for stewardship</span><h2>Local records. Scientific care. Shared progress.</h2></div>
+      <div class="impact-facts"><div><strong>Low-cost</strong><span>Solar and ESP32 field hardware</span></div><div><strong>Offline-first</strong><span>Local drafts for remote work</span></div><div><strong>Role-aware</strong><span>Clear permissions for field teams</span></div></div>
+    </section>
+  </main>
+
+  <aside id="appShell" class="app-shell" hidden>
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn mobile-only" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <a class="brand" href="#dashboard" data-view="dashboard">
+        <svg class="brand-symbol" viewBox="0 0 44 44" aria-hidden="true"><rect class="brand-symbol-bg" x="1" y="1" width="42" height="42" rx="13"/><path class="brand-symbol-line" d="M22 29V17m0 7c-5 0-8-3-9-7 5 0 8 2 9 7Zm0-4c0-5 3-8 8-9 0 5-2 8-8 9Zm0 9-5 4m5-4 5 4m-13-7c2 1 4 1 6 1m10-1c-2 1-4 1-6 1M10 37c2 1 4 1 6 0m2 0c2 1 4 1 6 0m2 0c2 1 4 1 6 0"/></svg>
+        <span><strong>Mikokonect</strong><small id="roleLabel">Platform</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="deviceStatus" class="device-status" title="Browser network status"><i></i><span>Checking network</span></span>
+        <button class="icon-btn notification-btn" type="button" data-action="open-notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><i id="notificationDot" hidden></i></button>
+        <div class="theme-control">
+          <button class="icon-btn theme-trigger" type="button" data-action="toggle-theme-menu" aria-label="Choose appearance" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          </button>
+          <div class="theme-menu" role="menu" hidden>
+            <span class="theme-menu-label">Appearance</span>
+            <button type="button" role="menuitemradio" data-theme-choice="light">Light <span>☀</span></button>
+            <button type="button" role="menuitemradio" data-theme-choice="dark">Dark <span>☾</span></button>
+            <button type="button" role="menuitemradio" data-theme-choice="system">System <span>◐</span></button>
+          </div>
+        </div>
+        <button class="avatar" type="button" data-action="open-profile" aria-label="Open profile"><span id="avatarText">U</span></button>
+      </div>
+    </header>
+
+    <nav id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="nav-group">
+        <span>Workspace</span>
+        <button type="button" data-view="dashboard" class="nav-item active"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/></svg></b>Dashboard</button>
+        <button type="button" data-view="sites" class="nav-item"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></b>Monitoring sites</button>
+        <button type="button" data-view="plantings" class="nav-item"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9m0 5c-5 0-8-3-9-8 5 0 8 2 9 8Zm0-5c0-5 3-8 9-9 0 5-2 8-9 9Z"/></svg></b>Planting records</button>
+        <button type="button" data-view="conditions" class="nav-item"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></b>Condition checks</button>
+      </div>
+      <div class="nav-group">
+        <span>Operations</span>
+        <button type="button" data-view="alerts" class="nav-item"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg></b>Alerts <em id="alertCount">0</em></button>
+        <button type="button" data-view="devices" class="nav-item"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></b>Devices</button>
+        <button type="button" data-view="reports" class="nav-item"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/></svg></b>Reports</button>
+        <button type="button" data-view="admin" data-role="lead" class="nav-item" hidden><b><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M19 8h3m-1.5-1.5v3"/></svg></b>Administration</button>
+      </div>
+      <div class="sidebar-footer"><svg class="brand-symbol sidebar-brand-symbol" viewBox="0 0 44 44" aria-hidden="true"><rect class="brand-symbol-bg" x="1" y="1" width="42" height="42" rx="13"/><path class="brand-symbol-line" d="M22 29V17m0 7c-5 0-8-3-9-7 5 0 8 2 9 7Zm0-4c0-5 3-8 8-9 0 5-2 8-8 9Zm0 9-5 4m5-4 5 4m-13-7c2 1 4 1 6 1m10-1c-2 1-4 1-6 1M10 37c2 1 4 1 6 0m2 0c2 1 4 1 6 0m2 0c2 1 4 1 6 0"/></svg><span><strong>Field workspace</strong><small>Community-led restoration</small></span></div>
+      <button type="button" class="nav-item nav-bottom" data-action="logout"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></b>Sign out</button>
+    </nav>
+
+    <main id="appMain" class="app-main"></main>
+  </aside>
+
+  <div id="modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card"><button class="modal-close" type="button" data-action="close-modal" aria-label="Close">×</button><div id="modalContent"></div></div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

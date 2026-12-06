@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: mikokonect-php
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        value: Mikokonect
+      - key: DB_SSL_CA
+        value: /etc/secrets/aiven-ca.pem
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DEVICE_KEY
+        sync: false
+      - key: VOLUNTEER_PIN
+        sync: false
+      - key: LEAD_PIN
+        sync: false
+      - key: GUIDE_PIN
+        sync: false
