@@ -2,13 +2,11 @@
   "name": "mikokonect-server",
   "version": "1.0.0",
   "description": "Mikokonect API and dashboard host",
-  "main": "Server/server.js",
+  "main": "server/server.js",
   "scripts": {
-    "start": "node Server/server.js",
-    "seed": "node Server/seed.js"
-  },
-  "dependencies": {
-    "express": "^4.19.2"
+    "start": "npm start --prefix server",
+    "seed": "npm run seed --prefix server",
+    "test": "npm test --prefix server"
   },
   "license": "MIT"
 }

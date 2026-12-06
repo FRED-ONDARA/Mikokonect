@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mikokonect-shell-v1';
+const CACHE_NAME = 'mikokonect-shell-v2';
 const SHELL = ['/', '/index.html', '/app.css', '/app.js'];
 
 self.addEventListener('install', event => {
