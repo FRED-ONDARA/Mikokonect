@@ -163,7 +163,7 @@ app.get('/api/report.csv', need('guide'), (req, res) => {
   res.type('text/csv').attachment('mikokonect-report.csv').send(rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'));
 });
 
-async function start() {
+async function initialize() {
   if (pool) {
     await pool.query('CREATE TABLE IF NOT EXISTS mikokonect_state (id integer PRIMARY KEY CHECK (id = 1), state jsonb NOT NULL)');
     const result = await pool.query('SELECT state FROM mikokonect_state WHERE id = 1');
@@ -174,10 +174,20 @@ async function start() {
       await persist();
     }
   }
+}
+
+async function start() {
+  await initialize();
   app.listen(PORT, () => console.log(`Mikokonect running on port ${PORT}`));
 }
 
-start().catch(err => {
-  console.error('Failed to initialize Mikokonect storage:', err);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  start().catch(err => {
+    console.error('Failed to initialize Mikokonect storage:', err);
+    process.exitCode = 1;
+  });
+} else {
+  initialize().catch(err => console.error('Failed to initialize Mikokonect storage:', err));
+}
+
+module.exports = app;

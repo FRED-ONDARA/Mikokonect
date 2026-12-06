@@ -2,11 +2,15 @@
   "name": "mikokonect-server",
   "version": "1.0.0",
   "description": "Mikokonect API and dashboard host",
-  "main": "server/server.js",
+  "main": "api/index.js",
   "scripts": {
     "start": "npm start --prefix server",
     "seed": "npm run seed --prefix server",
     "test": "npm test --prefix server"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.16.3"
   },
   "license": "MIT"
 }
